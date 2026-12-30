@@ -11,7 +11,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink } from '@angular/router';
 import { Filter, searchCocktails } from '../../data/cocktail-lookup';
 import { I18n } from '../../i18n/i18n.service';
-import { MixedCocktail } from '../../models/cocktail';
+import { MENU_SECTIONS, MixedCocktail } from '../../models/cocktail';
 import { GuestViewService } from '../../services/guest-view.service';
 import { OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
@@ -42,6 +42,13 @@ export class BrowseView {
       // Guests can't be offered what can't be made.
       this.guestView.on() ? this.pantry.makeable() : this.pantry.menu(),
     ),
+  );
+
+  protected sections = computed(() =>
+    MENU_SECTIONS.map((section) => ({
+      section,
+      drinks: this.cocktails().filter((cocktail) => cocktail.section === section),
+    })).filter(({ drinks }) => drinks.length),
   );
 
   private scrollPos = 0;

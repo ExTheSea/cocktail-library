@@ -1,4 +1,5 @@
 import { searchCocktails } from './cocktail-lookup';
+import { COCKTAILS } from './cocktails';
 
 const names = (...args: Parameters<typeof searchCocktails>) =>
   searchCocktails(...args).map((cocktail) => cocktail.name);
@@ -21,4 +22,11 @@ describe('searchCocktails', () => {
     expect(names('', 'Whiskey')).toContain('Boulevardier');
     expect(names('', 'Whiskey')).not.toContain('Negroni');
   });
+
+  it.each(COCKTAILS.map((c) => [c.name, c] as const))(
+    'lists %s under alcohol-free only if it is',
+    (_, cocktail) => {
+      expect(cocktail.section === 'alcohol-free').toBe(!cocktail.isAlcoholic);
+    },
+  );
 });

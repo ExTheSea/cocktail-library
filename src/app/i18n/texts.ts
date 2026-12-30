@@ -128,6 +128,14 @@ const EN = {
 
   browse: {
     title: 'Cocktails',
+    sections: {
+      fizzy: 'Fresh and fizzy',
+      sour: 'Sour',
+      fruity: 'Fruity and tropical',
+      bitter: 'Bitter or strong',
+      coffee: 'Coffee',
+      'alcohol-free': 'Alcohol-free',
+    },
     noMatch: 'No drinks match this search.',
     noMatchHint: 'Try an ingredient, such as lime or rum.',
     showAll: 'Show all drinks',
@@ -352,6 +360,14 @@ const DE: Texts = {
 
   browse: {
     title: 'Cocktails',
+    sections: {
+      fizzy: 'Frisch und spritzig',
+      sour: 'Sauer',
+      fruity: 'Fruchtig und tropisch',
+      bitter: 'Bitter oder stark',
+      coffee: 'Kaffee',
+      'alcohol-free': 'Alkoholfrei',
+    },
     noMatch: 'Keine Drinks passen zu dieser Suche.',
     noMatchHint: 'Versuch es mit einer Zutat, zum Beispiel Limette oder Rum.',
     showAll: 'Alle Drinks anzeigen',

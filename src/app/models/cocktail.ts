@@ -30,10 +30,23 @@ export interface RecipeText {
   alternatives?: Alternative[];
 }
 
+/** Headings of the menu, in the order they are shown. */
+export const MENU_SECTIONS = [
+  'fizzy',
+  'sour',
+  'fruity',
+  'bitter',
+  'coffee',
+  'alcohol-free',
+] as const;
+export type MenuSection = (typeof MENU_SECTIONS)[number];
+
 export interface Cocktail extends RecipeText {
   id: string;
   name: string;
   category: string;
+  /** Where the drink is on the menu. */
+  section: MenuSection;
   /** Emoji shown as the cocktail's picture. */
   image: string;
   /** Tailwind background class, e.g. `bg-green-100`. */

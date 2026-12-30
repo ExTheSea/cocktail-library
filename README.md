@@ -12,7 +12,8 @@ npm test
 ```
 
 Recipes live in `src/app/data/cocktails.ts`. The drinks are drawn from that data: `glassType` picks
-the glass, ingredients in `cl` become its layers, and `garnish` goes on the rim. When you add a new
+the glass, ingredients in `cl` become its layers, and `garnish` goes on the rim. `section` is the menu
+heading it is listed under. When you add a new
 ingredient, add it to the list in `src/app/data/ingredients.ts` and give it a colour in
 `src/app/data/ingredient-colors.ts`. The older `image` and `color`
 fields are no longer shown.

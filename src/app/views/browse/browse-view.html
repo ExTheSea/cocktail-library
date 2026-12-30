@@ -17,29 +17,42 @@
       <app-drink-filter class="w-full md:w-auto md:flex-1" [(query)]="query" [(filter)]="filter" />
     </header>
 
-    <!-- Bottles on a back bar: glasses stand on one continuous shelf per row. -->
-    <ul class="grid grid-cols-2 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-      @for (cocktail of cocktails(); track cocktail.id) {
-        <li>
-          <a [routerLink]="['/cocktail', cocktail.id]" class="block h-full rounded-lg pb-2">
-            <span class="block border-b-[5px] border-ink px-3 pt-4">
-              <app-drink-glass [cocktail]="cocktail" class="mx-auto h-36 w-30 -mb-[3px]" />
-            </span>
-            <span class="block px-2 pt-3">
-              <span class="drink-name block text-[1.75rem]">{{ cocktail.name }}</span>
-              <span class="mt-1.5 block text-[0.9375rem] leading-snug text-muted">
-                {{ i18n.recipe(cocktail).tastingNotes }}
-              </span>
-              @if (missing(cocktail); as names) {
-                <span class="mt-1.5 block text-[0.9375rem] font-bold leading-snug text-late">
-                  {{ i18n.t().pantry.missing(names) }}
+    @for (group of sections(); track group.section) {
+      <section class="mb-10" [attr.aria-labelledby]="'menu-' + group.section">
+        <h2
+          [id]="'menu-' + group.section"
+          class="drink-name sticky top-0 z-10 bg-ground py-2.5 text-4xl font-black"
+        >
+          {{ i18n.t().browse.sections[group.section] }}
+        </h2>
+        <!-- Bottles on a back bar: glasses stand on one continuous shelf per row. -->
+        <ul class="grid grid-cols-2 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+          @for (cocktail of group.drinks; track cocktail.id) {
+            <li>
+              <a
+                [routerLink]="['/cocktail', cocktail.id]"
+                class="block h-full scroll-mt-14 rounded-lg pb-2"
+              >
+                <span class="block border-b-[5px] border-ink px-3 pt-4">
+                  <app-drink-glass [cocktail]="cocktail" class="mx-auto h-36 w-30 -mb-[3px]" />
                 </span>
-              }
-            </span>
-          </a>
-        </li>
-      }
-    </ul>
+                <span class="block px-2 pt-3">
+                  <span class="drink-name block text-[1.75rem]">{{ cocktail.name }}</span>
+                  <span class="mt-1.5 block text-[0.9375rem] leading-snug text-muted">
+                    {{ i18n.recipe(cocktail).tastingNotes }}
+                  </span>
+                  @if (missing(cocktail); as names) {
+                    <span class="mt-1.5 block text-[0.9375rem] font-bold leading-snug text-late">
+                      {{ i18n.t().pantry.missing(names) }}
+                    </span>
+                  }
+                </span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
 
     @if (cocktails().length === 0) {
       <div class="py-14">
