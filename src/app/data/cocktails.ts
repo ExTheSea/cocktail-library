@@ -1864,7 +1864,11 @@ export const COCKTAILS: Cocktail[] = [
         ingredient: 'Coffee Syrup',
         options: [
           'Alcohol-free coffee liqueur, e.g. Lyre’s Coffee Originale: 3 cl. Some contain traces of alcohol, so check the label.',
-          'Vanilla, caramel or plain sugar syrup: same amount.',
+          'Homemade vanilla syrup: dissolve 100 g sugar in 100 ml hot water with 2 packets of vanilla sugar. Same amount; keeps about 2 weeks in the fridge.',
+          'Homemade coffee syrup: dissolve 100 g brown sugar in 100 ml hot strong coffee, plus 1 packet of vanilla sugar. Same amount; keeps about 2 weeks in the fridge.',
+          'Maple syrup: 1.5 cl, with a slight caramel note.',
+          'Agave, caramel or plain sugar syrup: same amount. A few drops of vanilla extract help.',
+          'No syrup: stir 2 tsp brown sugar and half a packet of vanilla sugar into the hot espresso until dissolved.',
         ],
       },
       {

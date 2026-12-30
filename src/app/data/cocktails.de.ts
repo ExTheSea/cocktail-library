@@ -237,7 +237,11 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
         ingredient: 'Coffee Syrup',
         options: [
           'Alkoholfreier Kaffeelikör, z. B. Lyre’s Coffee Originale: 3 cl. Manche enthalten Restalkohol, also aufs Etikett schauen.',
-          'Vanille-, Karamell- oder einfacher Zuckersirup: gleiche Menge.',
+          'Selbstgemachter Vanillesirup: 100 g Zucker und 2 Päckchen Vanillezucker in 100 ml heißem Wasser auflösen. Gleiche Menge; hält im Kühlschrank etwa 2 Wochen.',
+          'Selbstgemachter Kaffeesirup: 100 g braunen Zucker und 1 Päckchen Vanillezucker in 100 ml heißem, starkem Kaffee auflösen. Gleiche Menge; hält im Kühlschrank etwa 2 Wochen.',
+          'Ahornsirup: 1,5 cl, mit leichter Karamellnote.',
+          'Agaven-, Karamell- oder einfacher Zuckersirup: gleiche Menge. Ein paar Tropfen Vanilleextrakt helfen.',
+          'Ohne Sirup: 2 TL braunen Zucker und ein halbes Päckchen Vanillezucker im heißen Espresso auflösen.',
         ],
       },
       {
