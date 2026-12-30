@@ -13,6 +13,7 @@ export interface Order {
   createdAt: number;
 }
 
+/** The same drink can have several lines, with different notes. */
 export interface DraftLine {
   cocktailId: string;
   quantity: number;

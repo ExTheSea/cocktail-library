@@ -1,4 +1,12 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Filter, searchCocktails } from '../../data/cocktail-lookup';
 import { I18n } from '../../i18n/i18n.service';
@@ -39,6 +47,7 @@ export class WaiterView {
   protected clock = inject(ClockService);
   protected guests = inject(GuestService);
   private pantry = inject(PantryService);
+  private injector = inject(Injector);
 
   /** Correcting or typing the name; otherwise a chosen guest is shown as a heading. */
   protected choosing = signal(false);
@@ -113,6 +122,14 @@ export class WaiterView {
 
   private describeLine = ({ cocktailId, quantity, note }: DraftLine) =>
     `${quantity} ${this.i18n.cocktailName(cocktailId)}${note ? ` (${note})` : ''}`;
+
+  /** One of several gets its own line; the next thing to do is to type its note. */
+  protected split(index: number, list: HTMLElement) {
+    this.orderService.splitDraftLine(index);
+    afterNextRender(() => list.querySelectorAll('input')[index + 1]?.focus(), {
+      injector: this.injector,
+    });
+  }
 
   protected typeGuest(name: string) {
     this.choosing.set(true);

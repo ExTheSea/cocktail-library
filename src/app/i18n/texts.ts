@@ -213,6 +213,7 @@ const EN = {
     noMatch: 'No drinks match. Clear the search or pick another filter.',
     notePlaceholder: 'Note, e.g. less sugar',
     noteFor: (name: string) => `Note for ${name}`,
+    splitLine: 'Different note for one',
     hideDetails: 'Hide details',
     editDetails: 'Edit or add note',
     send: (count: number, guest: string) =>
@@ -447,6 +448,7 @@ const DE: Texts = {
     noMatch: 'Keine passenden Drinks. Lösche die Suche oder wähle einen anderen Filter.',
     notePlaceholder: 'Notiz, z. B. weniger Zucker',
     noteFor: (name) => `Notiz für ${name}`,
+    splitLine: 'Andere Notiz für einen',
     hideDetails: 'Details ausblenden',
     editDetails: 'Ändern oder Notiz',
     send: (count, guest) =>

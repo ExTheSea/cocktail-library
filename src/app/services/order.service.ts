@@ -31,6 +31,13 @@ export function groupOrders(orders: Order[], byNote = true): OrderGroup[] {
   return [...groups.values()];
 }
 
+const toLines = (orders: Order[]): DraftLine[] =>
+  groupOrders(orders).map(({ cocktailId, note, orders: { length: quantity } }) => ({
+    cocktailId,
+    quantity,
+    note,
+  }));
+
 /** One ticket per guest: whoever ordered twice gets everything together. */
 export function mergeByGuest(tickets: Ticket[]): Ticket[] {
   const merged = new Map<string, Ticket>();
@@ -86,28 +93,58 @@ export class OrderService {
   );
 
   quantityInDraft(cocktailId: string) {
-    return this.draft().lines.find((line) => line.cocktailId === cocktailId)?.quantity ?? 0;
+    return this.draft()
+      .lines.filter((line) => line.cocktailId === cocktailId)
+      .reduce((sum, line) => sum + line.quantity, 0);
   }
 
-  /** Adds or takes away drinks; a line that reaches zero is removed. */
+  /**
+   * Adds or takes away a drink made by the recipe. One with a note has its own line, which is only
+   * reduced here when there is no other.
+   */
   changeDraft(cocktailId: string, by: number) {
-    this.dismissUndo(); // It would cover the button that sends the order.
-    this.draft.update((draft) => {
-      const exists = draft.lines.some((line) => line.cocktailId === cocktailId);
-      const lines: DraftLine[] = exists
-        ? draft.lines.map((line) =>
-            line.cocktailId === cocktailId ? { ...line, quantity: line.quantity + by } : line,
-          )
-        : [...draft.lines, { cocktailId, quantity: by, note: '' }];
-      return { ...draft, lines: lines.filter((line) => line.quantity > 0) };
-    });
+    const { lines } = this.draft();
+    const plain = lines.findIndex((line) => line.cocktailId === cocktailId && !line.note.trim());
+    const last = lines.map((line) => line.cocktailId).lastIndexOf(cocktailId);
+    if (plain >= 0 || (by < 0 && last >= 0)) {
+      this.changeDraftLine(plain >= 0 ? plain : last, by);
+    } else if (by > 0) {
+      this.insertDraftLine(last < 0 ? lines.length : last + 1, cocktailId, by);
+    }
   }
 
-  setDraftNote(cocktailId: string, note: string) {
-    this.draft.update((draft) => ({
-      ...draft,
-      lines: draft.lines.map((line) => (line.cocktailId === cocktailId ? { ...line, note } : line)),
-    }));
+  /** Changes the quantity of one line; at zero it is removed. */
+  changeDraftLine(index: number, by: number) {
+    this.dismissUndo(); // It would cover the button that sends the order.
+    this.updateLines((lines) =>
+      lines
+        .map((line, i) => (i === index ? { ...line, quantity: line.quantity + by } : line))
+        .filter((line) => line.quantity > 0),
+    );
+  }
+
+  /** Takes one drink out of a line, to give it a note of its own in the line below. */
+  splitDraftLine(index: number) {
+    const { cocktailId } = this.draft().lines[index];
+    this.changeDraftLine(index, -1);
+    this.insertDraftLine(index + 1, cocktailId, 1);
+  }
+
+  setDraftNote(index: number, note: string) {
+    this.updateLines((lines) => lines.map((line, i) => (i === index ? { ...line, note } : line)));
+  }
+
+  private insertDraftLine(index: number, cocktailId: string, quantity: number) {
+    this.dismissUndo();
+    this.updateLines((lines) => [
+      ...lines.slice(0, index),
+      { cocktailId, quantity, note: '' },
+      ...lines.slice(index),
+    ]);
+  }
+
+  private updateLines(change: (lines: DraftLine[]) => DraftLine[]) {
+    this.draft.update((draft) => ({ ...draft, lines: change(draft.lines) }));
   }
 
   /** Adds a drink for this guest, or for nobody in particular (''). An unfinished order for anybody else goes to the bar first. */
@@ -146,8 +183,6 @@ export class OrderService {
   private place({ guest, lines }: Draft, onUndo?: () => void) {
     const name = this.guests.arrive(guest);
     const lastBefore = this.guests.last(name);
-    if (name) this.guests.remember(name, lines);
-
     const ticketId = newId();
     const shared = {
       ticketId,
@@ -164,6 +199,7 @@ export class OrderService {
       })),
     );
     this.orders.update((all) => [...all, ...orders]);
+    if (name) this.guests.remember(name, toLines(orders));
 
     const who = this.i18n.guest(shared.guest);
     this.announce(this.i18n.t().change.sent(who, this.describe(orders)), () => {
@@ -186,14 +222,7 @@ export class OrderService {
     );
     if (known) {
       const latest = this.orders().filter((o) => o.ticketId === ticket.orders.at(-1)?.ticketId);
-      this.guests.remember(
-        known,
-        groupOrders(latest).map(({ cocktailId, note, orders }) => ({
-          cocktailId,
-          note,
-          quantity: orders.length,
-        })),
-      );
+      this.guests.remember(known, toLines(latest));
     }
   }
 

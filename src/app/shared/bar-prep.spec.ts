@@ -8,7 +8,7 @@ describe('BarPrep', () => {
     const service = TestBed.inject(OrderService);
     // Two Mojitos (one with a note), a Daiquiri and a Cosmopolitan.
     service.changeDraft('1', 1);
-    service.setDraftNote('1', 'less sugar');
+    service.setDraftNote(0, 'less sugar');
     service.sendDraft();
     for (const id of ['1', '10', '3']) service.changeDraft(id, 1);
     service.sendDraft();

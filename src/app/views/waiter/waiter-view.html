@@ -110,10 +110,11 @@
     @if (orderService.draftCount(); as count) {
       <div data-footer class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
         <ul
+          #lines
           class="mb-2 max-h-[38dvh] overflow-auto lg:block lg:max-h-[32dvh]"
           [class.hidden]="!reviewing()"
         >
-          @for (line of orderService.draft().lines; track line.cocktailId) {
+          @for (line of orderService.draft().lines; track $index) {
             <li
               class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 last:border-0"
             >
@@ -125,14 +126,23 @@
                 [placeholder]="t.notePlaceholder"
                 [attr.aria-label]="t.noteFor(i18n.cocktailName(line.cocktailId))"
                 [value]="line.note"
-                (input)="orderService.setDraftNote(line.cocktailId, note.value)"
+                (input)="orderService.setDraftNote($index, note.value)"
                 #note
               />
               <app-stepper
                 [count]="line.quantity"
                 [label]="i18n.cocktailName(line.cocktailId)"
-                (step)="orderService.changeDraft(line.cocktailId, $event)"
+                (step)="orderService.changeDraftLine($index, $event)"
               />
+              @if (line.quantity > 1) {
+                <button
+                  type="button"
+                  class="order-last min-h-11 w-full text-left font-semibold underline underline-offset-4"
+                  (click)="split($index, lines)"
+                >
+                  {{ t.splitLine }}
+                </button>
+              }
             </li>
           }
         </ul>

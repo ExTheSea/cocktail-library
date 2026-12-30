@@ -115,6 +115,45 @@ describe('OrderService', () => {
     expect(service.draft()).toEqual(draft);
   });
 
+  it('keeps the same drink with different notes apart', () => {
+    service.setDraftGuest('Anna');
+    service.changeDraft('1', 1);
+    service.setDraftNote(0, 'less sugar');
+    service.changeDraft('3', 1);
+    service.changeDraft('1', 2); // Tapped again: made by the recipe.
+    service.splitDraftLine(1);
+    service.setDraftNote(2, 'no mint');
+
+    const lines = [
+      { cocktailId: '1', quantity: 1, note: 'less sugar' },
+      { cocktailId: '1', quantity: 1, note: '' },
+      { cocktailId: '1', quantity: 1, note: 'no mint' },
+      { cocktailId: '3', quantity: 1, note: '' },
+    ];
+    expect(service.draft().lines).toEqual(lines);
+    expect(service.quantityInDraft('1')).toBe(3);
+
+    service.sendDraft();
+    expect(service.waiting().map((o) => o.note)).toEqual(['less sugar', '', 'no mint', '']);
+    service.repeatLast('Anna');
+    expect(service.draft().lines).toEqual(lines);
+
+    // Taking away starts with the one without a note.
+    service.changeDraft('1', -1);
+    service.changeDraft('1', -1);
+    expect(service.draft().lines.map((line) => line.note)).toEqual(['less sugar', '']);
+  });
+
+  it('remembers a split line as one when no other note was typed', () => {
+    service.setDraftGuest('Anna');
+    service.changeDraft('1', 2);
+    service.splitDraftLine(0);
+    service.sendDraft();
+
+    service.repeatLast('Anna');
+    expect(service.draft().lines).toEqual([{ cocktailId: '1', quantity: 2, note: '' }]);
+  });
+
   it('adds drinks without a name', () => {
     service.addFor('', '1');
     service.addFor('', '3');
@@ -127,7 +166,7 @@ describe('OrderService', () => {
 
   it('repeats the last order, also after served orders were cleared', () => {
     service.changeDraft('1', 2);
-    service.setDraftNote('1', 'less sugar');
+    service.setDraftNote(0, 'less sugar');
     service.setDraftGuest('Anna');
     service.sendDraft();
     service.setStatus(service.orders(), 'served');
@@ -159,7 +198,7 @@ describe('OrderService', () => {
     orderFor('Anna', '1');
     orderFor('Lisa', '3');
     service.changeDraft('1', 1);
-    service.setDraftNote('1', 'less sugar');
+    service.setDraftNote(0, 'less sugar');
     service.sendDraft();
 
     expect(groupOrders(service.waiting())).toHaveLength(3);
