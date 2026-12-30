@@ -1,0 +1,90 @@
+<div class="flex h-full flex-col">
+  @if (cocktail; as drink) {
+    <div class="min-h-0 flex-1 overflow-auto">
+      <div class="mx-auto max-w-5xl px-4 pb-10 pt-3 lg:px-8">
+        <a routerLink="/" class="btn -ml-3 px-3"><app-icon name="back" />All cocktails</a>
+
+        <div class="mt-2 grid gap-x-14 gap-y-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+          <div class="self-start border-b-[7px] border-ink md:sticky md:top-4">
+            <app-drink-glass [cocktail]="drink" class="mx-auto -mb-1 h-56 w-48 md:h-96 md:w-80" />
+          </div>
+
+          <div>
+            <h1 class="drink-name text-6xl font-black md:text-7xl">{{ drink.name }}</h1>
+            <p class="mt-3 max-w-prose text-lg">{{ drink.description }}</p>
+            <p class="max-w-prose text-lg text-muted">{{ drink.tastingNotes }}</p>
+
+            <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-3">
+              @for (
+                fact of [
+                  ['Glass', drink.glassType],
+                  ['Garnish', drink.garnish],
+                  ['Strength', strength],
+                  ['Difficulty', difficulty],
+                ];
+                track fact[0]
+              ) {
+                <div>
+                  <dt class="text-sm text-muted">{{ fact[0] }}</dt>
+                  <dd class="font-bold">{{ fact[1] }}</dd>
+                </div>
+              }
+            </dl>
+
+            <h2 class="section-title mb-1 mt-9">Ingredients</h2>
+            <ul>
+              @for (ingredient of drink.ingredients; track $index) {
+                <li class="flex items-center gap-3 border-b border-line py-2.5 text-lg">
+                  <!-- Same colour as the layer in the glass -->
+                  <span
+                    class="h-5 w-5 shrink-0 rounded-sm border-2 border-ink"
+                    [style.background]="ingredientColor(ingredient.name)"
+                  ></span>
+                  <span class="flex-1">{{ ingredient.name }}</span>
+                  <span class="font-extrabold tabular-nums">{{ formatAmount(ingredient) }}</span>
+                </li>
+              }
+            </ul>
+
+            <h2 class="section-title mb-2 mt-9">Method</h2>
+            <ol class="list-outside list-decimal space-y-2 pl-6 text-lg marker:font-extrabold">
+              @for (step of drink.instructions; track $index) {
+                <li class="max-w-prose pl-1">{{ step }}</li>
+              }
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
+      <div class="mx-auto flex max-w-5xl items-center justify-end gap-4">
+        @if (quantity() === 0) {
+          <button
+            type="button"
+            class="btn btn-primary w-full md:w-72"
+            (click)="orderService.changeDraft(drink.id, 1)"
+          >
+            <app-icon name="plus" />Add to order
+          </button>
+        } @else {
+          <app-stepper
+            class="mr-auto md:mr-0"
+            [count]="quantity()"
+            [label]="drink.name"
+            (step)="orderService.changeDraft(drink.id, $event)"
+          />
+          <a routerLink="/waiter" [queryParams]="{ show: 'new' }" class="btn btn-primary md:w-72"
+            >Finish the order</a
+          >
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="px-4 py-14 lg:px-8">
+      <h1 class="page-title">No recipe here</h1>
+      <p class="mb-5 mt-3 text-muted">The link may be old, or the drink was removed.</p>
+      <a routerLink="/" class="btn btn-primary">See all cocktails</a>
+    </div>
+  }
+</div>

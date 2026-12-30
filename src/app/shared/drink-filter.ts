@@ -1,0 +1,43 @@
+import { Component, model } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Filter, FILTERS } from '../data/cocktail-lookup';
+import { Icon } from './icon';
+
+/** Search field and quick filters for the drink lists. */
+@Component({
+  selector: 'app-drink-filter',
+  imports: [FormsModule, Icon],
+  host: { class: 'block min-w-0' },
+  template: `
+    <div class="relative">
+      <app-icon name="search" [size]="20" class="absolute left-3.5 top-3.5 text-muted" />
+      <input
+        type="search"
+        class="field pl-11"
+        placeholder="Name, ingredient or taste"
+        aria-label="Search drinks by name, ingredient or taste"
+        [(ngModel)]="query"
+      />
+    </div>
+    <div class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none]">
+      @for (option of filters; track option) {
+        <button
+          type="button"
+          class="min-h-10 shrink-0 rounded-full border-[1.5px] px-4 font-semibold"
+          [class]="
+            filter() === option ? 'border-action bg-action text-on-action' : 'border-line text-ink'
+          "
+          [attr.aria-pressed]="filter() === option"
+          (click)="filter.set(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+  `,
+})
+export class DrinkFilter {
+  filters = FILTERS;
+  query = model('');
+  filter = model<Filter>('All');
+}

@@ -1,0 +1,19 @@
+<div class="flex h-dvh flex-col bg-ground font-sans text-ink lg:flex-row-reverse">
+  <main class="relative min-h-0 min-w-0 flex-1">
+    <router-outlet />
+
+    <div class="pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3" role="status">
+      @if (orderService.lastChange(); as change) {
+        <div
+          class="scheme-dark pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-ground py-1.5 pl-4 pr-1.5 text-ink"
+        >
+          <span class="font-semibold">{{ change.message }}</span>
+          <button type="button" class="btn font-bold text-lemon" (click)="orderService.undo()">
+            Undo
+          </button>
+        </div>
+      }
+    </div>
+  </main>
+  <app-navbar />
+</div>

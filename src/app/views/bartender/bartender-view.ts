@@ -1,0 +1,102 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  signal,
+} from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { cocktailName, findCocktail } from '../../data/cocktail-lookup';
+import { Order, OrderGroup } from '../../models/order';
+import { ClockService } from '../../services/clock.service';
+import { groupOrders, OrderService } from '../../services/order.service';
+import { formatAmount } from '../../shared/amount';
+import { DrinkGlass } from '../../shared/drink-glass';
+import { Icon } from '../../shared/icon';
+
+@Component({
+  selector: 'app-bartender-view',
+  imports: [DrinkGlass, Icon, NgTemplateOutlet, RouterLink],
+  templateUrl: './bartender-view.html',
+})
+export class BartenderView {
+  protected orderService = inject(OrderService);
+  protected clock = inject(ClockService);
+
+  /** Identical drinks are made together; the batch with the longest wait comes first. */
+  protected batches = computed(() => groupOrders(this.orderService.waiting()));
+
+  private injector = inject(Injector);
+  private lastFinish = 0;
+
+  private selectedKey = signal<string | null>(null);
+  /** The recipe on show: the one picked, otherwise whatever is next. */
+  protected current = computed<OrderGroup | undefined>(
+    () => this.batches().find((batch) => batch.key === this.selectedKey()) ?? this.batches()[0],
+  );
+
+  protected findCocktail = findCocktail;
+  protected cocktailName = cocktailName;
+  protected formatAmount = formatAmount;
+
+  constructor() {
+    this.keepScreenOn();
+  }
+
+  protected select(key: string, row: HTMLElement) {
+    this.selectedKey.set(key);
+    // On phones the recipe above folds away, which can push this row off the screen.
+    this.afterRender(() => row.scrollIntoView({ block: 'nearest' }));
+  }
+
+  protected finish(orders: Order[], page: HTMLElement) {
+    // The next drink's button takes the place of this one: ignore an accidental double tap.
+    const now = Date.now();
+    if (now - this.lastFinish < 600) return;
+    this.lastFinish = now;
+
+    const batchesBefore = this.batches().length;
+    this.orderService.setStatus(orders, 'ready');
+    if (this.batches().length < batchesBefore) {
+      this.afterRender(() => page.scrollTo({ top: 0 }));
+    }
+  }
+
+  private afterRender(callback: () => void) {
+    afterNextRender(callback, { injector: this.injector });
+  }
+
+  /** "Anna (2), Tom" */
+  protected guests(batch: OrderGroup) {
+    const counts = new Map<string, number>();
+    for (const { guest } of batch.orders) counts.set(guest, (counts.get(guest) ?? 0) + 1);
+    return [...counts].map(([name, n]) => (n > 1 ? `${name} (${n})` : name)).join(', ');
+  }
+
+  /** Nobody wants to unlock a phone with wet hands. */
+  private keepScreenOn() {
+    let lock: WakeLockSentinel | undefined;
+    let left = false;
+    const request = async () => {
+      if (document.visibilityState !== 'visible') return;
+      try {
+        const granted = await navigator.wakeLock?.request('screen');
+        if (left) await granted?.release();
+        else lock = granted;
+      } catch {
+        // Not available, e.g. in battery saver mode.
+      }
+    };
+    void request();
+    // The browser drops the lock whenever the page is hidden.
+    document.addEventListener('visibilitychange', request);
+    inject(DestroyRef).onDestroy(() => {
+      left = true;
+      document.removeEventListener('visibilitychange', request);
+      void lock?.release();
+    });
+  }
+}

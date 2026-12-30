@@ -1,0 +1,146 @@
+/* Only scan src/, so the published bundles in docs/ don't leak classes into the build. */
+@import 'tailwindcss' source('../src');
+
+/* Latin subset only; the package's own stylesheet pulls in every script. */
+@font-face {
+  font-family: 'Sofia Sans';
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/sofia-sans/files/sofia-sans-latin-wght-normal.woff2')
+    format('woff2');
+}
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/sofia-sans-extra-condensed/files/sofia-sans-extra-condensed-latin-wght-normal.woff2')
+    format('woff2');
+}
+
+@theme {
+  --font-sans: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-drink: 'Sofia Sans Extra Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+
+  /* light-dark() follows the device; .scheme-dark forces dark (bar view, navigation). */
+  --color-ground: light-dark(#e3eeea, #0c2f29);
+  --color-paper: light-dark(#ffffff, #143f37);
+  --color-ink: light-dark(#0c2f29, #ebf5f1);
+  --color-muted: light-dark(#456860, #a6c6bc);
+  --color-line: light-dark(#b4ccc3, #2f6156);
+  --color-action: light-dark(#0e5043, #ffcf33);
+  --color-on-action: light-dark(#ffffff, #0c2f29);
+  --color-late: light-dark(#ad1030, #ff9aa6);
+  /* Lemon always means "needs doing now". */
+  --color-lemon: #ffcf33;
+  --color-on-lemon: #0c2f29;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+
+  body {
+    background: var(--color-ground);
+  }
+
+  button,
+  a {
+    touch-action: manipulation;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-action);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.5rem 1.125rem;
+    border-radius: 0.625rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .btn-primary {
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+
+  .btn-lemon {
+    background: var(--color-lemon);
+    color: var(--color-on-lemon);
+  }
+
+  .btn-quiet {
+    border: 1.5px solid var(--color-line);
+    color: var(--color-ink);
+  }
+
+  .btn:active {
+    transform: translateY(1px);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    border-radius: 0.625rem;
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.5rem 0.875rem;
+    border: 1.5px solid var(--color-line);
+    border-radius: 0.625rem;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+
+  /* Fields sit in scrolling lists, which would clip an outer ring. */
+  .field:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .field::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
+  .drink-name {
+    font-family: var(--font-drink);
+    font-weight: 800;
+    /* Read by the text-* utilities, which would otherwise reset the line height. */
+    --tw-leading: 0.95;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  .page-title {
+    font-family: var(--font-drink);
+    font-size: 2.75rem;
+    font-weight: 900;
+    line-height: 0.9;
+  }
+
+  .section-title {
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+}

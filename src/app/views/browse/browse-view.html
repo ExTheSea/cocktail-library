@@ -1,0 +1,37 @@
+<div #scrollContainer class="scroll-container h-full overflow-auto">
+  <div class="mx-auto max-w-6xl px-4 pb-10 pt-6 lg:px-8">
+    <header class="mb-6 gap-x-10 md:flex md:items-start">
+      <h1 class="page-title mb-4 shrink-0 md:mb-0">Cocktails</h1>
+      <app-drink-filter class="md:flex-1" [(query)]="query" [(filter)]="filter" />
+    </header>
+
+    <!-- Bottles on a back bar: glasses stand on one continuous shelf per row. -->
+    <ul class="grid grid-cols-2 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
+      @for (cocktail of cocktails(); track cocktail.id) {
+        <li>
+          <a [routerLink]="['/cocktail', cocktail.id]" class="block h-full rounded-lg pb-2">
+            <span class="block border-b-[5px] border-ink px-3 pt-4">
+              <app-drink-glass [cocktail]="cocktail" class="mx-auto h-36 w-30 -mb-[3px]" />
+            </span>
+            <span class="block px-2 pt-3">
+              <span class="drink-name block text-[1.75rem]">{{ cocktail.name }}</span>
+              <span class="mt-1.5 block text-[0.9375rem] leading-snug text-muted">
+                {{ cocktail.tastingNotes }}
+              </span>
+            </span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (cocktails().length === 0) {
+      <div class="py-14">
+        <p class="section-title">No drinks match this search.</p>
+        <p class="mb-4 mt-1 text-muted">Try an ingredient, such as lime or rum.</p>
+        <button type="button" class="btn btn-primary" (click)="clearSearch()">
+          Show all drinks
+        </button>
+      </div>
+    }
+  </div>
+</div>

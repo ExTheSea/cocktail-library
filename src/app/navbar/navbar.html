@@ -1,0 +1,26 @@
+<nav
+  aria-label="Main"
+  class="scheme-dark flex h-full justify-around gap-1 border-t-[1.5px] border-line bg-ground px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-ink lg:w-24 lg:flex-col lg:justify-start lg:gap-3 lg:border-t-0 lg:border-r-[1.5px] lg:pt-5"
+>
+  @for (tab of tabs(); track tab.path) {
+    <a
+      [routerLink]="tab.path"
+      [attr.aria-current]="tab.active ? 'page' : null"
+      [attr.aria-label]="tab.badge ? tab.label + ', ' + tab.badge + ' ' + tab.badgeLabel : null"
+      class="relative flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-bold lg:min-h-18 lg:flex-none"
+      [class]="tab.active ? 'bg-paper text-ink' : 'text-muted'"
+    >
+      <span class="relative">
+        <app-icon [name]="tab.icon" [size]="25" />
+        @if (tab.badge) {
+          <span
+            class="absolute -right-4 -top-1 min-w-5 rounded-full px-1.5 text-center text-xs font-extrabold leading-5 tabular-nums"
+            [class]="tab.urgent ? 'bg-lemon text-on-lemon' : 'bg-ink text-ground'"
+            >{{ tab.badge }}</span
+          >
+        }
+      </span>
+      {{ tab.label }}
+    </a>
+  }
+</nav>

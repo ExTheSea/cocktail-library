@@ -1,0 +1,31 @@
+# Cocktail library
+
+Angular app for browsing cocktail recipes, taking orders, working through the bar queue and
+generating a shopping list. Published at <https://exthesea.github.io/cocktail-library/>.
+
+## Develop
+
+```bash
+npm install
+npm start          # http://localhost:4200
+```
+
+Recipes live in `src/app/data/cocktails.ts`. The drinks are drawn from that data: `glassType` picks
+the glass, ingredients in `cl` become its layers, and `garnish` goes on the rim. When you add a new
+ingredient, give it a colour in `src/app/data/ingredient-colors.ts`. The older `image` and `color`
+fields are no longer shown.
+
+## Orders
+
+A drink goes from waiting (made in Bar) to ready (brought out in Orders) to served. Orders, the
+order being taken and the shopping list are kept in the browser's `localStorage`: they survive a
+reload and sync between tabs, but not between devices.
+
+## Publish to GitHub Pages
+
+```bash
+npm run build:pages
+```
+
+This replaces the contents of `docs/`; commit and push it to publish. Don't edit `docs/` by hand.
+`404.html` is a copy of `index.html`, so that deep links like `/cocktail-library/shop` work.

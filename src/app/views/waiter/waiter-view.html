@@ -1,0 +1,261 @@
+<div class="flex h-full flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(22rem,27rem)]">
+  <div class="flex gap-2 px-4 pt-4 lg:hidden">
+    <button
+      type="button"
+      class="btn flex-1"
+      [class]="showing() === 'new' ? 'btn-primary' : 'btn-quiet'"
+      [attr.aria-pressed]="showing() === 'new'"
+      (click)="showing.set('new')"
+    >
+      New order
+    </button>
+    <button
+      type="button"
+      class="btn flex-1"
+      [class]="showing() === 'open' ? 'btn-primary' : 'btn-quiet'"
+      [attr.aria-pressed]="showing() === 'open'"
+      (click)="showing.set('open')"
+    >
+      Open orders
+      @if (openTickets().length) {
+        <span class="tabular-nums">({{ openTickets().length }})</span>
+      }
+    </button>
+  </div>
+
+  <!-- Taking an order -->
+  <section
+    aria-label="New order"
+    class="min-h-0 flex-1 flex-col lg:flex"
+    [class]="showing() === 'new' ? 'flex' : 'hidden'"
+  >
+    <div class="min-h-0 flex-1 overflow-auto px-4 pb-6 pt-4 lg:px-8 lg:pt-6">
+      <h1 class="page-title mb-5 max-lg:sr-only">New order</h1>
+
+      <label for="guest" class="mb-1.5 block font-bold">Guest or table</label>
+      <input
+        id="guest"
+        class="field"
+        autocomplete="off"
+        placeholder="Optional, e.g. Anna or Sofa"
+        [value]="orderService.draft().guest"
+        (input)="orderService.setDraftGuest(guest.value)"
+        #guest
+      />
+      @if (orderService.recentGuests().length) {
+        <div class="mt-2 flex flex-wrap gap-2">
+          @for (name of orderService.recentGuests(); track name) {
+            <button
+              type="button"
+              class="min-h-10 rounded-full border-[1.5px] px-4 font-semibold"
+              [class]="
+                orderService.draft().guest === name
+                  ? 'border-action bg-action text-on-action'
+                  : 'border-line'
+              "
+              (click)="orderService.setDraftGuest(name)"
+            >
+              {{ name }}
+            </button>
+          }
+        </div>
+      }
+
+      <app-drink-filter class="mb-3 mt-5" [(query)]="query" [(filter)]="filter" />
+
+      <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 xl:grid-cols-6">
+        @for (cocktail of cocktails(); track cocktail.id) {
+          @let quantity = orderService.quantityInDraft(cocktail.id);
+          <li>
+            <button
+              type="button"
+              class="relative flex h-full w-full flex-col items-center gap-2 rounded-xl border-2 bg-paper px-1.5 pb-3 pt-3"
+              [class]="quantity ? 'border-action' : 'border-transparent'"
+              [attr.aria-label]="
+                'Add ' + cocktail.name + (quantity ? ', ' + quantity + ' in this order' : '')
+              "
+              (click)="orderService.changeDraft(cocktail.id, 1)"
+            >
+              <app-drink-glass [cocktail]="cocktail" class="h-17 w-14" />
+              <span class="drink-name text-xl">{{ cocktail.name }}</span>
+              @if (quantity) {
+                <span
+                  class="absolute right-1.5 top-1.5 min-w-7 rounded-full bg-action px-2 text-center font-extrabold leading-7 text-on-action tabular-nums"
+                  >{{ quantity }}</span
+                >
+              }
+            </button>
+          </li>
+        } @empty {
+          <li class="col-span-full py-6 text-muted">
+            No drinks match. Clear the search or pick another filter.
+          </li>
+        }
+      </ul>
+    </div>
+
+    @if (orderService.draftCount(); as count) {
+      <div class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
+        <ul
+          class="mb-2 max-h-[38dvh] overflow-auto lg:block lg:max-h-[32dvh]"
+          [class.hidden]="!reviewing()"
+        >
+          @for (line of orderService.draft().lines; track line.cocktailId) {
+            <li
+              class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line py-2 last:border-0"
+            >
+              <span class="drink-name min-w-32 flex-1 text-2xl">{{
+                cocktailName(line.cocktailId)
+              }}</span>
+              <input
+                class="field order-last min-h-11 sm:order-none sm:w-52"
+                placeholder="Note, e.g. less sugar"
+                [attr.aria-label]="'Note for ' + cocktailName(line.cocktailId)"
+                [value]="line.note"
+                (input)="orderService.setDraftNote(line.cocktailId, note.value)"
+                #note
+              />
+              <app-stepper
+                [count]="line.quantity"
+                [label]="cocktailName(line.cocktailId)"
+                (step)="orderService.changeDraft(line.cocktailId, $event)"
+              />
+            </li>
+          }
+        </ul>
+        <div class="flex gap-2">
+          <button
+            type="button"
+            class="btn btn-quiet lg:hidden"
+            [attr.aria-expanded]="reviewing()"
+            (click)="reviewing.set(!reviewing())"
+          >
+            {{ reviewing() ? 'Hide details' : 'Edit or add note' }}
+          </button>
+          <button type="button" class="btn btn-primary flex-1" (click)="send()">
+            Send {{ count }} {{ count === 1 ? 'drink' : 'drinks' }} to bar
+          </button>
+        </div>
+      </div>
+    }
+  </section>
+
+  <!-- Tracking orders -->
+  <section
+    aria-label="Open orders"
+    class="min-h-0 flex-1 overflow-auto border-line px-4 pb-24 pt-4 lg:block lg:border-l-[1.5px] lg:px-5 lg:pt-6"
+    [class.hidden]="showing() !== 'open'"
+  >
+    <h2 class="page-title mb-5 max-lg:sr-only">Open orders</h2>
+
+    @for (ticket of openTickets(); track ticket.id) {
+      <article class="mb-3 overflow-hidden rounded-md bg-paper">
+        <header class="flex items-baseline justify-between gap-3 px-4 pb-1 pt-3">
+          <h3 class="text-xl font-extrabold">{{ ticket.guest }}</h3>
+          <span
+            class="shrink-0 tabular-nums"
+            [class]="clock.isLate(ticket.createdAt) ? 'font-bold text-late' : 'text-muted'"
+            >{{ clock.waited(ticket.createdAt) }}</span
+          >
+        </header>
+        <ul>
+          @for (line of ticket.lines; track line.key) {
+            <li
+              class="flex min-h-14 items-center gap-3 px-4 py-1.5"
+              [class]="line.status === 'ready' ? 'bg-lemon text-on-lemon' : ''"
+            >
+              @if (findCocktail(line.cocktailId); as cocktail) {
+                <app-drink-glass
+                  [cocktail]="cocktail"
+                  class="h-11 w-9 shrink-0"
+                  [class.opacity-50]="line.status === 'served'"
+                />
+              }
+              <div class="min-w-0 flex-1" [class.text-muted]="line.status === 'served'">
+                <span class="drink-name text-2xl"
+                  >{{ line.orders.length }} {{ cocktailName(line.cocktailId) }}</span
+                >
+                @if (line.note) {
+                  <span class="block text-sm font-semibold leading-tight">{{ line.note }}</span>
+                }
+              </div>
+              @switch (line.status) {
+                @case ('ready') {
+                  <span class="font-bold">Ready</span>
+                  <button
+                    type="button"
+                    class="min-h-11 rounded-lg border-[1.5px] border-current px-3 text-sm font-bold"
+                    [attr.aria-label]="
+                      'Send ' +
+                      line.orders.length +
+                      ' ' +
+                      cocktailName(line.cocktailId) +
+                      ' back to the bar'
+                    "
+                    (click)="orderService.setStatus(line.orders, 'waiting')"
+                  >
+                    Remake
+                  </button>
+                }
+                @case ('served') {
+                  <span class="text-muted">Served</span>
+                }
+                @case ('waiting') {
+                  <span class="text-muted">At the bar</span>
+                  <button
+                    type="button"
+                    class="icon-btn -mr-3 text-muted"
+                    [attr.aria-label]="
+                      'Cancel ' + line.orders.length + ' ' + cocktailName(line.cocktailId)
+                    "
+                    (click)="orderService.cancel(line.orders)"
+                  >
+                    <app-icon name="close" [size]="20" />
+                  </button>
+                }
+              }
+            </li>
+          }
+        </ul>
+        @if (ticket.ready.length; as ready) {
+          <div class="p-3">
+            <button
+              type="button"
+              class="btn btn-primary w-full"
+              (click)="orderService.setStatus(ticket.ready, 'served')"
+            >
+              <app-icon name="check" />Mark {{ ready }} {{ ready === 1 ? 'drink' : 'drinks' }} as
+              served
+            </button>
+          </div>
+        }
+      </article>
+    } @empty {
+      <div class="py-8">
+        <p class="section-title">No open orders.</p>
+        <p class="mt-1 text-muted">
+          Pick drinks and send them to the bar. They stay here until you serve them.
+        </p>
+      </div>
+    }
+
+    @if (servedTickets().length) {
+      <details class="mt-6">
+        <summary class="cursor-pointer py-3 font-bold">
+          Served ({{ servedTickets().length }})
+        </summary>
+        <ul class="mb-3">
+          @for (ticket of servedTickets(); track ticket.id) {
+            <li class="border-b border-line py-2.5">
+              <span class="font-bold">{{ ticket.guest }}</span>
+              <span class="block text-muted">{{ summary(ticket.orders) }}</span>
+            </li>
+          }
+        </ul>
+        <button type="button" class="btn btn-quiet" (click)="orderService.clearServed()">
+          Clear served orders
+        </button>
+      </details>
+    }
+  </section>
+</div>
