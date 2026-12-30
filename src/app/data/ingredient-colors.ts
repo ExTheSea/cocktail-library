@@ -37,6 +37,23 @@ const COLORS: Record<string, string> = {
   'Lime Wedge': '#8fbf3a',
   'Mint Leaves': '#2f9e5b',
   'Orange Slice': '#ff9b21',
+  Amaretto: '#a8561f',
+  Bourbon: '#c47a2c',
+  'Rye Whiskey': '#b96a24',
+  'Triple Sec': '#f6cf95',
+  Aperol: '#f4571f',
+  'Apricot Liqueur': '#f0963c',
+  Prosecco: '#f0e2a0',
+  'Sparkling Wine': '#f0e2a0',
+  'Grapefruit Juice': '#f58a72',
+  'Grapefruit Soda': '#f8b9a6',
+  'Apricot Juice': '#f7a94e',
+  'Tonic Water': '#dcecf0',
+  'Ginger Beer': '#e6cf9c',
+  Cola: '#3d1c10',
+  Honey: '#e5a21c',
+  Cream: '#fdf7e8',
+  Milk: '#fbfaf5',
 };
 
 export const ingredientColor = (name: string) => COLORS[name] ?? '#d5dcd8';

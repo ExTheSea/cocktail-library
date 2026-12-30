@@ -101,7 +101,14 @@
       <tbody>
         @for (ingredient of cocktail.ingredients; track $index) {
           <tr class="border-b border-line">
-            <td class="py-2 leading-tight">{{ i18n.term(ingredient.name) }}</td>
+            <td class="py-2 leading-tight">
+              {{ i18n.term(ingredient.name) }}
+              @if (ingredient.name !== ingredient.original) {
+                <span class="block text-sm text-muted">{{
+                  i18n.t().pantry.insteadOf(i18n.term(ingredient.original))
+                }}</span>
+              }
+            </td>
             @if (count > 1) {
               <td class="whitespace-nowrap px-3 py-2 text-right text-muted tabular-nums">
                 {{ i18n.amount(ingredient) }}

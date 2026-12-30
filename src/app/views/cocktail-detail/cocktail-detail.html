@@ -36,14 +36,50 @@
             <h2 class="section-title mb-1 mt-9">{{ t.ingredients }}</h2>
             <ul>
               @for (ingredient of drink.ingredients; track $index) {
-                <li class="flex items-center gap-3 border-b border-line py-2.5 text-lg">
+                @let original = ingredient.original;
+                <!-- One swap can bring in several ingredients; its button goes with the first. -->
+                @let first = drink.ingredients[$index - 1]?.original !== original;
+                <li class="flex flex-wrap items-center gap-x-3 border-b border-line py-2.5 text-lg">
                   <!-- Same colour as the layer in the glass -->
                   <span
                     class="h-5 w-5 shrink-0 rounded-sm border-2 border-ink"
                     [style.background]="ingredientColor(ingredient.name)"
                   ></span>
-                  <span class="flex-1">{{ i18n.term(ingredient.name) }}</span>
-                  <span class="font-extrabold tabular-nums">{{ i18n.amount(ingredient) }}</span>
+                  <span class="min-w-0 flex-1 leading-tight">
+                    {{ i18n.term(ingredient.name) }}
+                    @if (ingredient.name !== original) {
+                      <span class="block text-sm text-muted">{{
+                        i18n.t().pantry.insteadOf(i18n.term(original))
+                      }}</span>
+                    }
+                    @if (ingredient.missing) {
+                      <span class="block text-sm font-bold text-late">{{
+                        i18n.t().pantry.notAtHome
+                      }}</span>
+                    }
+                  </span>
+                  @if (first && pantry.canSwap(drink.id, original)) {
+                    <button
+                      type="button"
+                      class="-my-1 min-h-11 px-2 text-base font-semibold underline underline-offset-4"
+                      [attr.aria-label]="i18n.t().pantry.swapLabel(i18n.term(original))"
+                      [attr.aria-expanded]="swapping() === original"
+                      (click)="swapping.set(swapping() === original ? null : original)"
+                    >
+                      {{ i18n.t().pantry.swap }}
+                    </button>
+                  }
+                  <span class="min-w-14 text-right font-extrabold tabular-nums">{{
+                    i18n.amount(ingredient)
+                  }}</span>
+                  @if (first && swapping() === original) {
+                    <app-swap-picker
+                      class="w-full"
+                      [cocktailId]="drink.id"
+                      [ingredient]="original"
+                      (picked)="swapping.set(null)"
+                    />
+                  }
                 </li>
               }
             </ul>

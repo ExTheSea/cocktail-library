@@ -1,10 +1,11 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Filter, findCocktail, searchCocktails } from '../../data/cocktail-lookup';
+import { Filter, searchCocktails } from '../../data/cocktail-lookup';
 import { I18n } from '../../i18n/i18n.service';
 import { Order, OrderStatus, Ticket } from '../../models/order';
 import { ClockService } from '../../services/clock.service';
 import { groupOrders, OrderService } from '../../services/order.service';
+import { PantryService } from '../../services/pantry.service';
 import { DrinkFilter } from '../../shared/drink-filter';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { Icon } from '../../shared/icon';
@@ -23,11 +24,12 @@ export class WaiterView {
   protected i18n = inject(I18n);
   protected orderService = inject(OrderService);
   protected clock = inject(ClockService);
+  private pantry = inject(PantryService);
 
   protected query = signal('');
   protected filter = signal<Filter>('All');
   protected cocktails = computed(() =>
-    searchCocktails(this.query(), this.filter(), this.i18n.language()),
+    searchCocktails(this.query(), this.filter(), this.i18n.language(), this.pantry.menu()),
   );
 
   /** Open tickets: those with something to bring out first, then the longest waiting. */
@@ -66,7 +68,7 @@ export class WaiterView {
   );
   protected reviewing = signal(false);
 
-  protected findCocktail = findCocktail;
+  protected findCocktail = (id: string) => this.pantry.find(id);
 
   private initialPane(requested: string | null) {
     if (requested === 'new' || requested === 'open') return requested;

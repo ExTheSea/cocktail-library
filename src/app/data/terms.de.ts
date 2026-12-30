@@ -38,6 +38,23 @@ export const TERMS_DE: Record<string, string> = {
   'Lime Wedge': 'Limettenspalte',
   'Mint Leaves': 'Minzblätter',
   'Orange Slice': 'Orangenscheibe',
+  Amaretto: 'Amaretto',
+  Bourbon: 'Bourbon',
+  'Rye Whiskey': 'Rye Whiskey',
+  'Triple Sec': 'Triple Sec',
+  Aperol: 'Aperol',
+  'Apricot Liqueur': 'Aprikosenlikör',
+  Prosecco: 'Prosecco',
+  'Sparkling Wine': 'Sekt',
+  'Grapefruit Juice': 'Grapefruitsaft',
+  'Apricot Juice': 'Aprikosensaft',
+  'Tonic Water': 'Tonic Water',
+  'Ginger Beer': 'Ginger Beer',
+  Cola: 'Cola',
+  'Grapefruit Soda': 'Grapefruitlimonade',
+  Honey: 'Honig',
+  Cream: 'Sahne',
+  Milk: 'Milch',
 
   // Glasses
   Highball: 'Highballglas',
@@ -46,6 +63,7 @@ export const TERMS_DE: Record<string, string> = {
   Rocks: 'Tumbler',
   'Tiki Mug': 'Tiki-Becher',
   'Hurricane Glass': 'Hurricaneglas',
+  Flute: 'Sektglas',
 
   // Garnishes
   'Mint sprig': 'Minzzweig',
@@ -58,6 +76,8 @@ export const TERMS_DE: Record<string, string> = {
   'Lemon twist or olive': 'Zitronenzeste oder Olive',
   'Maraschino cherry': 'Maraschinokirsche',
   'Pineapple slice': 'Ananasscheibe',
+  'Lemon slice': 'Zitronenscheibe',
+  'No garnish': 'Ohne Garnitur',
   '3 coffee beans': '3 Kaffeebohnen',
 
   // Categories (only searched)
@@ -94,10 +114,12 @@ export const TERMS_DE: Record<string, string> = {
   shaken: 'geschüttelt',
   smooth: 'sanft',
   sour: 'sauer',
+  sparkling: 'prickelnd',
   stirred: 'gerührt',
   sweet: 'süß',
   tequila: 'Tequila',
   tiki: 'Tiki',
   tropical: 'tropisch',
   vodka: 'Wodka',
+  whiskey: 'Whiskey',
 };

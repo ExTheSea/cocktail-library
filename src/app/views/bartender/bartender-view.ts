@@ -10,11 +10,11 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { findCocktail } from '../../data/cocktail-lookup';
 import { I18n } from '../../i18n/i18n.service';
 import { Order, OrderGroup } from '../../models/order';
 import { ClockService } from '../../services/clock.service';
 import { groupOrders, OrderService } from '../../services/order.service';
+import { PantryService } from '../../services/pantry.service';
 import { Alternatives } from '../../shared/alternatives';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { Icon } from '../../shared/icon';
@@ -29,6 +29,7 @@ export class BartenderView {
   protected i18n = inject(I18n);
   protected orderService = inject(OrderService);
   protected clock = inject(ClockService);
+  private pantry = inject(PantryService);
 
   /** Identical drinks are made together; the batch with the longest wait comes first. */
   protected batches = computed(() => groupOrders(this.orderService.waiting()));
@@ -42,7 +43,7 @@ export class BartenderView {
     () => this.batches().find((batch) => batch.key === this.selectedKey()) ?? this.batches()[0],
   );
 
-  protected findCocktail = findCocktail;
+  protected findCocktail = (id: string) => this.pantry.find(id);
 
   constructor() {
     this.keepScreenOn();

@@ -11,6 +11,8 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink } from '@angular/router';
 import { Filter, searchCocktails } from '../../data/cocktail-lookup';
 import { I18n } from '../../i18n/i18n.service';
+import { MixedCocktail } from '../../models/cocktail';
+import { PantryService } from '../../services/pantry.service';
 import { DrinkFilter } from '../../shared/drink-filter';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { LanguageSwitch } from '../../shared/language-switch';
@@ -23,11 +25,14 @@ import { LanguageSwitch } from '../../shared/language-switch';
 })
 export class BrowseView {
   protected i18n = inject(I18n);
+  protected pantry = inject(PantryService);
   private router = inject(Router);
 
   query = signal('');
   filter = signal<Filter>('All');
-  cocktails = computed(() => searchCocktails(this.query(), this.filter(), this.i18n.language()));
+  cocktails = computed(() =>
+    searchCocktails(this.query(), this.filter(), this.i18n.language(), this.pantry.menu()),
+  );
 
   private scrollPos = 0;
   @ViewChild('scrollContainer') private scrollEl?: ElementRef<HTMLElement>;
@@ -43,8 +48,17 @@ export class BrowseView {
     });
   }
 
+  /** Names of what is not at home, or an empty string. */
+  protected missing(cocktail: MixedCocktail) {
+    return cocktail.ingredients
+      .filter((ingredient) => ingredient.missing)
+      .map((ingredient) => this.i18n.term(ingredient.name))
+      .join(', ');
+  }
+
   clearSearch() {
     this.query.set('');
     this.filter.set('All');
+    this.pantry.onlyMakeable.set(false);
   }
 }

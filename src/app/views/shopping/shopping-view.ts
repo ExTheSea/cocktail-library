@@ -1,6 +1,6 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
-import { COCKTAILS } from '../../data/cocktails';
 import { I18n } from '../../i18n/i18n.service';
+import { PantryService } from '../../services/pantry.service';
 import { ShoppingService } from '../../services/shopping.service';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { Stepper } from '../../shared/stepper';
@@ -14,7 +14,7 @@ import { Stepper } from '../../shared/stepper';
 export class ShoppingView {
   protected i18n = inject(I18n);
   protected shopping = inject(ShoppingService);
-  protected cocktails = COCKTAILS;
+  protected cocktails = inject(PantryService).drinks;
 
   protected copyState = signal<'idle' | 'copied' | 'failed'>('idle');
   private copyTimer?: ReturnType<typeof setTimeout>;

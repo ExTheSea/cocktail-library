@@ -41,6 +41,13 @@ const SHAPES: Record<string, GlassShape> = {
     bottom: 72,
     rim: [14, 86, 36],
   },
+  flute: {
+    bowl: 'M37 14H63C64 40 63 80 50 80S36 40 37 14Z',
+    extra: 'M50 80V116M34 116H66',
+    top: 24,
+    bottom: 80,
+    rim: [37, 63, 14],
+  },
   hurricane: {
     bowl: 'M29 18H71C71 42 60 46 62 60C65 74 70 100 50 104C30 100 35 74 38 60C40 46 29 42 29 18Z',
     extra: 'M50 104V116M34 116H66',

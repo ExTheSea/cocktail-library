@@ -7,8 +7,8 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     description: 'Ein erfrischender Highball aus Kuba.',
     tastingNotes: 'Minzig, zitrusfrisch, leicht süß, sehr erfrischend.',
     instructions: [
-      'Minzblätter und Zucker mit dem Limettensaft leicht zerstoßen.',
-      'Rum hinzugeben und mit Sodawasser auffüllen.',
+      'Minzblätter und {Sugar|Zucker} mit {Lime Juice|dem Limettensaft} leicht zerstoßen.',
+      '{White Rum|Rum} hinzugeben und mit {Soda Water|Sodawasser} auffüllen.',
       'Mit einem Minzzweig garnieren.',
     ],
   },
@@ -77,8 +77,8 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     tastingNotes: 'Süß, zitrusfrisch, sanft mit schönem Farbverlauf.',
     instructions: [
       'Ein Glas mit Eiswürfeln füllen.',
-      'Tequila und Orangensaft hinzugeben und umrühren.',
-      'Grenadine langsam eingießen und absinken lassen.',
+      '{Tequila|Tequila} und {Orange Juice|Orangensaft} hinzugeben und umrühren.',
+      '{Grenadine|Grenadine} langsam eingießen und absinken lassen.',
       'Vorsichtig schwenken, damit der Sonnenaufgangseffekt entsteht.',
       'Mit einer Orangenscheibe garnieren.',
     ],
@@ -108,9 +108,9 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     description: 'Ein fruchtiger, farbenfroher Partyklassiker.',
     tastingNotes: 'Fruchtig, süß, tropisch und sanft.',
     instructions: [
-      'Alle Zutaten außer dem Orangensaft mit Eis in einen Shaker geben.',
+      'Alle Zutaten außer {Orange Juice|dem Orangensaft} mit Eis in einen Shaker geben.',
       'Shaken und in ein mit Eis gefülltes Glas abseihen.',
-      'Mit Orangensaft auffüllen.',
+      'Mit {Orange Juice|Orangensaft} auffüllen.',
     ],
   },
   // Caipirinha (Rum)
@@ -118,9 +118,9 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     description: 'Eine Variante des brasilianischen Klassikers mit Rum.',
     tastingNotes: 'Spritzig, süß, rustikal, erfrischend.',
     instructions: [
-      'Die Limette vierteln und mit dem braunen Zucker zerstoßen.',
+      'Die Limette vierteln und mit {Brown Sugar|dem braunen Zucker} zerstoßen.',
       'Das Glas mit Crushed Ice füllen.',
-      'Rum hinzugeben und mindestens 10 Sekunden umrühren.',
+      '{White Rum|Rum} hinzugeben und mindestens 10 Sekunden umrühren.',
     ],
   },
   // Espresso Martini
@@ -165,8 +165,8 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     tastingNotes: 'Süß, spritzig, mit Kirschnote und erfrischend.',
     instructions: [
       'Ein Glas mit Eis füllen.',
-      'Grenadine und Limettensaft hinzugeben.',
-      'Mit Ginger Ale auffüllen.',
+      '{Grenadine|Grenadine} und {Lime Juice|Limettensaft} hinzugeben.',
+      'Mit {Ginger Ale|Ginger Ale} auffüllen.',
       'Vorsichtig umrühren.',
     ],
   },
@@ -176,8 +176,8 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     tastingNotes: 'Minzig, zitrusfrisch, klar, leicht süß.',
     instructions: [
       'Minze und eine halbe Limette im Glas zerstoßen.',
-      'Braunen Zucker und Eis hinzugeben und umrühren.',
-      'Mit Ginger Ale auffüllen.',
+      '{Brown Sugar|Braunen Zucker} und Eis hinzugeben und umrühren.',
+      'Mit {Ginger Ale|Ginger Ale} auffüllen.',
     ],
   },
   // Safe Sex on the Beach
@@ -196,9 +196,9 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     tastingNotes: 'Spritzig, fruchtig, erfrischend mit tropischer Note.',
     instructions: [
       'Eine halbe Limette im Glas zerstoßen.',
-      'Zucker hinzugeben und umrühren.',
-      'Eis und Maracujasaft hinzugeben.',
-      'Nochmals umrühren und mit Ginger Ale auffüllen.',
+      '{Brown Sugar|Zucker} hinzugeben und umrühren.',
+      'Eis und {Passion Fruit Juice|Maracujasaft} hinzugeben.',
+      'Nochmals umrühren und mit {Ginger Ale|Ginger Ale} auffüllen.',
     ],
   },
   // Bora Bora
@@ -218,7 +218,7 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     instructions: [
       'Alle Säfte mit Eis in einen Shaker geben und shaken.',
       'In ein Glas mit Eis abseihen.',
-      'Grenadine langsam eingießen, sodass sie auf den Boden sinkt.',
+      '{Grenadine|Grenadine} langsam eingießen, sodass sie auf den Boden sinkt.',
     ],
   },
   // Virgin Espresso Martini
@@ -227,7 +227,7 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
     tastingNotes: 'Intensiver Kaffee, angenehm süß, samtig mit feinem Schaum.',
     instructions: [
       'Das Glas vorkühlen. Den Espresso zubereiten und kurz abkühlen lassen.',
-      'Espresso und Sirup in einen Shaker mit reichlich Eis geben.',
+      '{Fresh Espresso|Espresso} und {Coffee Syrup|Sirup} in einen Shaker mit reichlich Eis geben.',
       '15 bis 20 Sekunden kräftig shaken, dabei entsteht der Schaum.',
       'Durch ein feines Sieb in das gekühlte Glas abseihen.',
       'Drei Kaffeebohnen auf den Schaum legen.',
@@ -248,6 +248,304 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
           'Entkoffeinierter Espresso, wenn es spät wird.',
         ],
       },
+    ],
+  },
+  // Piña Colada
+  '28': {
+    description: 'Der cremige Rumklassiker aus Puerto Rico.',
+    tastingNotes: 'Cremig, süß, tropisch mit reifer Ananas.',
+    instructions: ['Alle Zutaten kräftig mit Eis shaken.', 'In ein Glas mit Crushed Ice abseihen.'],
+  },
+  // Jungle Bird
+  '29': {
+    description: 'Ein bittersüßer Tiki-Drink aus dem Kuala Lumpur der 1970er.',
+    tastingNotes: 'Fruchtig, bittersüß, vollmundig und tropisch.',
+    instructions: ['Alle Zutaten mit Eis shaken.', 'In ein mit Eis gefülltes Glas abseihen.'],
+  },
+  // Southside
+  '30': {
+    description: 'Ein Gin Sour mit frischer Minze.',
+    tastingNotes: 'Minzig, frisch, klar und leicht süß.',
+    instructions: [
+      'Alle Zutaten samt Minze mit Eis shaken.',
+      'Durch ein feines Sieb in ein gekühltes Glas abseihen.',
+    ],
+  },
+  // Tom Collins
+  '31': {
+    description: 'Eine lange, sprudelnde Gin-Limonade.',
+    tastingNotes: 'Zitronig, spritzig, leicht und erfrischend.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Gin|Gin}, {Lemon Juice|Zitronensaft} und {Sugar Syrup|Sirup} hinzugeben und umrühren.',
+      'Mit {Soda Water|Sodawasser} auffüllen.',
+    ],
+  },
+  // White Lady
+  '32': {
+    description: 'Ein eleganter Gin Sour mit Orangenlikör.',
+    tastingNotes: 'Klar, zitrusfrisch, trocken und elegant.',
+    instructions: [
+      'Für feinen Schaum zuerst alle Zutaten mit einem Eiweiß ohne Eis shaken (optional).',
+      'Alle Zutaten mit Eis shaken.',
+      'In ein gekühltes Glas abseihen.',
+    ],
+  },
+  // Tommy's Margarita
+  '33': {
+    description: 'Eine Margarita mit Agavendicksaft statt Orangenlikör.',
+    tastingNotes: 'Frisch, säuerlich, sanft mit klarer Agavennote.',
+    instructions: ['Alle Zutaten mit Eis shaken.', 'In ein mit Eis gefülltes Glas abseihen.'],
+  },
+  // Americano
+  '34': {
+    description: 'Der leichtere, spritzige Vorläufer des Negroni.',
+    tastingNotes: 'Bittersüß, kräuterig, leicht und spritzig.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Campari|Campari} und {Sweet Vermouth|Wermut} hinzugeben.',
+      'Mit {Soda Water|Sodawasser} auffüllen und vorsichtig umrühren.',
+    ],
+  },
+  // Garibaldi
+  '35': {
+    description: 'Campari und Orangensaft, am besten mit schaumig geschlagenem Saft.',
+    tastingNotes: 'Saftig, bittersüß und erfrischend.',
+    instructions: [
+      '{Orange Juice|Den Orangensaft} schaumig shaken oder mixen.',
+      '{Campari|Campari} auf Eis gießen, dann {Orange Juice|den Saft} hinzugeben.',
+      'Vorsichtig umrühren.',
+    ],
+  },
+  // Black Russian
+  '36': {
+    description: 'Nur Wodka und Kaffeelikör auf Eis.',
+    tastingNotes: 'Stark, dunkel, leicht süßer Kaffee.',
+    instructions: ['Ein Glas mit Eis füllen.', 'Beide Zutaten hinzugeben und umrühren.'],
+  },
+  // Kamikaze
+  '37': {
+    description: 'Wodka, Orangenlikör und Limette zu gleichen Teilen.',
+    tastingNotes: 'Herb, zitrusfrisch, klar.',
+    instructions: ['Alle Zutaten mit Eis shaken.', 'In ein gekühltes Glas abseihen.'],
+  },
+  // Whiskey Sour
+  '38': {
+    description: 'Der bekannteste Sour, mit Bourbon gemixt.',
+    tastingNotes: 'Säuerlich, leicht süß mit Vanille und Eiche.',
+    instructions: [
+      'Für feinen Schaum zuerst alle Zutaten mit einem Eiweiß ohne Eis shaken (optional).',
+      'Alle Zutaten mit Eis shaken.',
+      'In ein mit Eis gefülltes Glas abseihen.',
+    ],
+  },
+  // Boulevardier
+  '39': {
+    description: 'Ein Negroni mit Bourbon statt Gin.',
+    tastingNotes: 'Warm, bittersüß, vollmundig und würzig.',
+    instructions: [
+      'Alle Zutaten mit Eis rühren, bis sie gut gekühlt sind.',
+      'In ein mit Eis gefülltes Glas abseihen.',
+    ],
+  },
+  // Mint Julep
+  '40': {
+    description: 'Der Bourbon-Minz-Drink des Kentucky Derby.',
+    tastingNotes: 'Stark, minzig, kühl und leicht süß.',
+    instructions: [
+      'Minze und {Sugar Syrup|Sirup} im Glas leicht zerstoßen.',
+      'Das Glas mit Crushed Ice füllen.',
+      '{Bourbon|Bourbon} hinzugeben und rühren, bis das Glas beschlägt.',
+    ],
+  },
+  // Gold Rush
+  '41': {
+    description: 'Ein Whiskey Sour, mit Honig gesüßt.',
+    tastingNotes: 'Honigsüß, säuerlich, warm und sanft.',
+    instructions: [
+      '{Honey|Honig} und {Lemon Juice|Zitronensaft} im Shaker verrühren, bis sich {Honey|der Honig} aufgelöst hat.',
+      '{Bourbon|Bourbon} und Eis hinzugeben und shaken.',
+      'In ein mit Eis gefülltes Glas abseihen.',
+    ],
+  },
+  // Negroni Sbagliato
+  '42': {
+    description: 'Der „falsche“ Negroni, mit Prosecco statt Gin.',
+    tastingNotes: 'Bittersüß, kräuterig, lebhaft und leicht.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Campari|Campari} und {Sweet Vermouth|Wermut} hinzugeben und umrühren.',
+      'Mit {Prosecco|Prosecco} auffüllen.',
+    ],
+  },
+  // French 75
+  '43': {
+    description: 'Gin und Zitrone, mit Schaumwein aufgefüllt.',
+    tastingNotes: 'Prickelnd, zitronig, trocken und festlich.',
+    instructions: [
+      '{Gin|Gin}, {Lemon Juice|Zitronensaft} und {Sugar Syrup|Sirup} mit Eis shaken.',
+      'In ein gekühltes Glas abseihen.',
+      'Mit {Prosecco|Prosecco} auffüllen.',
+    ],
+  },
+  // Bellini
+  '44': {
+    description: 'Pfirsich und Prosecco aus Venedig, hier mit Pfirsichsaft.',
+    tastingNotes: 'Pfirsichfruchtig, prickelnd, sanft und leicht.',
+    instructions: [
+      '{Peach Juice|Den kalten Pfirsichsaft} in ein gekühltes Glas gießen.',
+      'Langsam mit kaltem {Prosecco|Prosecco} auffüllen.',
+      'Vorsichtig umrühren.',
+    ],
+  },
+  // Moscow Mule
+  '45': {
+    description: 'Wodka, Limette und würziges Ginger Beer.',
+    tastingNotes: 'Scharf, spritzig, limettig und erfrischend.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Vodka|Wodka} und {Lime Juice|Limettensaft} hinzugeben.',
+      'Mit {Ginger Beer|Ginger Beer} auffüllen und vorsichtig umrühren.',
+    ],
+  },
+  // Dark 'n' Stormy
+  '46': {
+    description: 'Brauner Rum auf Ginger Beer, von den Bermudas.',
+    tastingNotes: 'Scharf, vollmundig, spritzig mit Melasse.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Lime Juice|Limettensaft} und {Ginger Beer|Ginger Beer} hinzugeben.',
+      '{Dark Rum|Den Rum} langsam darübergießen, sodass er oben schwimmt.',
+    ],
+  },
+  // Gin & Tonic
+  '47': {
+    description: 'Der einfachste Gin-Highball.',
+    tastingNotes: 'Botanisch, bitter, klar und spritzig.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Gin|Gin} hinzugeben.',
+      'Mit {Tonic Water|Tonic Water} auffüllen und vorsichtig umrühren.',
+    ],
+  },
+  // Cuba Libre
+  '48': {
+    description: 'Rum und Cola mit dem nötigen Spritzer Limette.',
+    tastingNotes: 'Süß, spritzig, limettig und unkompliziert.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{White Rum|Rum} und {Lime Juice|Limettensaft} hinzugeben.',
+      'Mit {Cola|Cola} auffüllen und vorsichtig umrühren.',
+    ],
+  },
+  // Long Island Iced Tea
+  '49': {
+    description: 'Fünf Spirituosen, die zusammen wie Eistee aussehen.',
+    tastingNotes: 'Stark, zitrusfrisch, süß mit Cola im Abgang.',
+    instructions: [
+      'Alle Zutaten außer {Cola|der Cola} mit Eis shaken.',
+      'In ein mit Eis gefülltes Glas abseihen.',
+      'Mit {Cola|Cola} auffüllen und vorsichtig umrühren.',
+    ],
+  },
+  // White Russian
+  '50': {
+    description: 'Ein Black Russian mit einer Schicht Sahne.',
+    tastingNotes: 'Cremig, süß, sanfter Kaffee.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Vodka|Wodka} und {Coffee Liqueur|Kaffeelikör} hinzugeben und umrühren.',
+      '{Cream|Die Sahne} langsam über einen Löffelrücken gießen, sodass sie oben schwimmt.',
+    ],
+  },
+  // Paloma
+  '51': {
+    description: 'Mexikos liebster Tequila-Highball.',
+    tastingNotes: 'Säuerlich, salzig, spritzig mit herber Grapefruit.',
+    instructions: [
+      'Den Glasrand mit Limette einreiben und in Salz tauchen.',
+      'Das Glas mit Eis füllen, dann {Tequila|Tequila} und {Lime Juice|Limettensaft} hinzugeben.',
+      'Mit {Grapefruit Soda|Grapefruitlimonade} auffüllen und vorsichtig umrühren.',
+    ],
+  },
+  // Sea Breeze
+  '52': {
+    description: 'Ein herber Wodka-Drink mit Cranberry und Grapefruit.',
+    tastingNotes: 'Herb, fruchtig, trocken und erfrischend.',
+    instructions: ['Ein Glas mit Eis füllen.', 'Alle Zutaten hinzugeben.', 'Vorsichtig umrühren.'],
+  },
+  // Virgin Colada
+  '53': {
+    description: 'Die Piña Colada ohne Rum.',
+    tastingNotes: 'Cremig, süß, tropisch mit einem Hauch Limette.',
+    instructions: ['Alle Zutaten kräftig mit Eis shaken.', 'In ein Glas mit Crushed Ice abseihen.'],
+  },
+  // Cinderella
+  '54': {
+    description: 'Ein sprudelnder Früchtepunsch im Glas.',
+    tastingNotes: 'Fruchtig, süß, spritzig mit säuerlicher Note.',
+    instructions: [
+      'Alle Zutaten außer {Ginger Ale|dem Ginger Ale} mit Eis shaken.',
+      'In ein mit Eis gefülltes Glas abseihen.',
+      'Mit {Ginger Ale|Ginger Ale} auffüllen.',
+    ],
+  },
+  // Mint Lemonade
+  '55': {
+    description: 'Sprudelnde, hausgemachte Limonade mit Minze.',
+    tastingNotes: 'Zitronig, minzig, spritzig und kühlend.',
+    instructions: [
+      'Minze und {Sugar Syrup|Sirup} im Glas leicht zerstoßen.',
+      '{Lemon Juice|Zitronensaft} und Eis hinzugeben und umrühren.',
+      'Mit {Soda Water|Sodawasser} auffüllen.',
+    ],
+  },
+  // Bumble Coffee
+  '56': {
+    description: 'Eisgekühlter Orangensaft mit einer Schicht Espresso.',
+    tastingNotes: 'Saftig, süß, mit kräftigem Kaffee obenauf.',
+    instructions: [
+      '{Sugar Syrup|Sirup} und {Orange Juice|Orangensaft} in einem Glas mit reichlich Eis verrühren.',
+      '{Fresh Espresso|Den Espresso} langsam über das Eis gießen, sodass er oben schwimmt.',
+    ],
+  },
+  // Passion Fruit Cooler
+  '57': {
+    description: 'Maracuja, Limette und Minze, mit Soda verlängert.',
+    tastingNotes: 'Tropisch, säuerlich, minzig und leicht.',
+    instructions: [
+      'Minze und {Lime Juice|Limettensaft} im Glas leicht zerstoßen.',
+      'Eis und {Passion Fruit Juice|Maracujasaft} hinzugeben und umrühren.',
+      'Mit {Soda Water|Sodawasser} auffüllen.',
+    ],
+  },
+  // Almond Citrus Fizz
+  '58': {
+    description: 'Ein sprudelnder Zitronendrink mit Mandelsirup.',
+    tastingNotes: 'Nussig, zitronig, spritzig und leicht süß.',
+    instructions: [
+      '{Orgeat (Almond Syrup)|Orgeat} und {Lemon Juice|Zitronensaft} mit Eis shaken.',
+      'In ein mit Eis gefülltes Glas abseihen.',
+      'Mit {Soda Water|Sodawasser} auffüllen.',
+    ],
+  },
+  // Virgin Mule
+  '59': {
+    description: 'Der Moscow Mule ohne Wodka.',
+    tastingNotes: 'Scharf, limettig, spritzig und erfrischend.',
+    instructions: [
+      'Ein Glas mit Eis füllen.',
+      '{Lime Juice|Limettensaft} und {Sugar Syrup|Sirup} hinzugeben und umrühren.',
+      'Mit {Ginger Beer|Ginger Beer} auffüllen.',
+    ],
+  },
+  // Espresso Tonic
+  '60': {
+    description: 'Espresso auf eiskaltem Tonic Water.',
+    tastingNotes: 'Bitter, spritzig, klar mit kräftigem Kaffee.',
+    instructions: [
+      'Ein Glas mit Eis und {Tonic Water|Tonic Water} füllen.',
+      '{Fresh Espresso|Den Espresso} langsam darübergießen; er schäumt auf.',
     ],
   },
 };
