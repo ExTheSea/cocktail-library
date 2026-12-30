@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { I18n } from '../i18n/i18n.service';
 import { Draft, DraftLine, Order, OrderGroup, OrderStatus, Ticket } from '../models/order';
+import { GuestService } from './guest.service';
 import { storedSignal } from './stored-signal';
 
 const EMPTY_DRAFT: Draft = { guest: '', lines: [] };
@@ -11,24 +12,42 @@ const newId = () => Math.random().toString(36).slice(2, 11);
 /** Orders without a guest are called "Order 3". */
 export const isNamed = (guest: string) => !/^Order \d+$/.test(guest);
 
-/** Groups identical drinks (same recipe, same note), keeping the order they came in. */
-export function groupOrders(orders: Order[]): OrderGroup[] {
+/**
+ * Groups identical drinks, keeping the order they came in. Drinks with different notes are kept
+ * apart unless `byNote` is false.
+ */
+export function groupOrders(orders: Order[], byNote = true): OrderGroup[] {
   const groups = new Map<string, OrderGroup>();
   for (const order of orders) {
-    const key = `${order.cocktailId}|${order.note.toLowerCase()}`;
+    const note = byNote ? order.note : '';
+    const key = `${order.cocktailId}|${note.toLowerCase()}`;
     const group = groups.get(key);
     if (group) {
       group.orders.push(order);
     } else {
-      groups.set(key, { key, cocktailId: order.cocktailId, note: order.note, orders: [order] });
+      groups.set(key, { key, cocktailId: order.cocktailId, note, orders: [order] });
     }
   }
   return [...groups.values()];
 }
 
+/** One ticket per guest: whoever ordered twice gets everything together. */
+export function mergeByGuest(tickets: Ticket[]): Ticket[] {
+  const merged = new Map<string, Ticket>();
+  for (const ticket of tickets) {
+    const first = merged.get(ticket.guest);
+    merged.set(
+      ticket.guest,
+      first ? { ...first, orders: [...first.orders, ...ticket.orders] } : ticket,
+    );
+  }
+  return [...merged.values()];
+}
+
 @Injectable({ providedIn: 'root' })
 export class OrderService {
   private i18n = inject(I18n);
+  private guests = inject(GuestService);
 
   readonly orders = storedSignal<Order[]>('cocktail-library.orders', [], (value) =>
     Array.isArray(value),
@@ -61,14 +80,10 @@ export class OrderService {
     return [...tickets.values()];
   });
 
-  /** Guests who ordered before, most recent first. */
-  readonly recentGuests = computed(() => {
-    const names = this.tickets()
-      .map((ticket) => ticket.guest)
-      .filter(isNamed)
-      .reverse();
-    return [...new Set(names)].slice(0, 6);
-  });
+  /** Guests who have ordered and not got everything yet. */
+  readonly guestsWithOpenOrders = computed(
+    () => new Set([...this.waiting(), ...this.ready()].map((order) => order.guest)),
+  );
 
   quantityInDraft(cocktailId: string) {
     return this.draft().lines.find((line) => line.cocktailId === cocktailId)?.quantity ?? 0;
@@ -95,18 +110,40 @@ export class OrderService {
     }));
   }
 
+  /** Adds a drink for this guest, or for nobody in particular (''). An unfinished order for anybody else goes to the bar first. */
+  addFor(guest: string, cocktailId: string) {
+    if (this.draft().guest !== guest) {
+      this.sendDraft();
+      this.setDraftGuest(guest);
+    }
+    this.changeDraft(cocktailId, 1);
+  }
+
+  repeatLast(guest: string) {
+    const lines = this.guests.last(guest);
+    if (!lines) return;
+    this.dismissUndo();
+    this.draft.set({ guest, lines });
+  }
+
   setDraftGuest(guest: string) {
+    this.dismissUndo(); // It would bring back the order sent before.
     this.draft.update((draft) => ({ ...draft, guest }));
   }
 
   sendDraft() {
-    const { guest, lines } = this.draft();
+    const sent = this.draft();
+    const { lines } = sent;
     if (!lines.length) return;
+
+    const name = this.guests.arrive(sent.guest);
+    const lastBefore = this.guests.last(name);
+    if (name) this.guests.remember(name, lines);
 
     const ticketId = newId();
     const shared = {
       ticketId,
-      guest: guest.trim() || this.nextOrderName(),
+      guest: name || this.nextOrderName(),
       status: 'waiting' as const,
       createdAt: Date.now(),
     };
@@ -120,16 +157,37 @@ export class OrderService {
     );
     this.orders.update((all) => [...all, ...orders]);
     this.draft.set(EMPTY_DRAFT);
+
+    const who = this.i18n.guest(shared.guest);
+    this.announce(this.i18n.t().change.sent(who, this.describe(orders)), () => {
+      this.orders.update((all) => all.filter((order) => order.ticketId !== ticketId));
+      this.draft.set(sent);
+      if (name) this.guests.remember(name, lastBefore);
+    });
   }
 
   /** Says who an order is for after it was sent; an empty name takes the guest off again. */
   assign(ticket: Ticket, name: string) {
-    const guest = name.trim() || (isNamed(ticket.guest) ? this.nextOrderName() : ticket.guest);
+    const known = this.guests.arrive(name);
+    const guest = known || (isNamed(ticket.guest) ? this.nextOrderName() : ticket.guest);
     if (guest === ticket.guest) return;
     this.dismissUndo(); // It would bring back the old name.
+    // A merged ticket shows several orders, and perhaps only some of their drinks.
+    const ids = new Set(ticket.orders.map((order) => order.ticketId));
     this.orders.update((all) =>
-      all.map((order) => (order.ticketId === ticket.id ? { ...order, guest } : order)),
+      all.map((order) => (ids.has(order.ticketId) ? { ...order, guest } : order)),
     );
+    if (known) {
+      const latest = this.orders().filter((o) => o.ticketId === ticket.orders.at(-1)?.ticketId);
+      this.guests.remember(
+        known,
+        groupOrders(latest).map(({ cocktailId, note, orders }) => ({
+          cocktailId,
+          note,
+          quantity: orders.length,
+        })),
+      );
+    }
   }
 
   setStatus(orders: Order[], status: OrderStatus) {
@@ -163,17 +221,20 @@ export class OrderService {
       all.flatMap((order) => (before.has(order.id) ? (apply(order) ?? []) : order)),
     );
 
+    this.announce(message, () =>
+      this.orders.update((all) => {
+        const kept = all.map((order) => before.get(order.id) ?? order);
+        const present = new Set(all.map((order) => order.id));
+        const removed = targets.filter((order) => !present.has(order.id));
+        return [...kept, ...removed].sort((a, b) => a.createdAt - b.createdAt);
+      }),
+    );
+  }
+
+  /** Says what just happened and offers to undo it for a while. */
+  private announce(message: string, undo: () => void) {
     clearTimeout(this.undoTimer);
-    this.lastChange.set({
-      message,
-      undo: () =>
-        this.orders.update((all) => {
-          const kept = all.map((order) => before.get(order.id) ?? order);
-          const present = new Set(all.map((order) => order.id));
-          const removed = targets.filter((order) => !present.has(order.id));
-          return [...kept, ...removed].sort((a, b) => a.createdAt - b.createdAt);
-        }),
-    });
+    this.lastChange.set({ message, undo });
     this.undoTimer = setTimeout(() => this.lastChange.set(null), UNDO_MS);
   }
 

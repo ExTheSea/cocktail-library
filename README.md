@@ -49,10 +49,13 @@ language and remembers the choice. Data stays in English and is translated when 
 
 ## Orders
 
-A drink goes from waiting (made in Bar) to ready to served. Ready drinks stay listed per guest in
-both Bar and Orders until they are marked as served. Naming the guest is optional, and can also be
-done or corrected after the order was sent. Orders, the
-order being taken, the shopping list, ingredients at home and swaps are kept in the browser's `localStorage`: they survive a
+A drink goes from waiting (made in Bar) to ready to served. Bar makes the same drink in one batch,
+also when notes differ, and lists ready drinks per guest until they are marked as served.
+
+"Guest list" on the order screen keeps everyone's name; before an evening, tap who is here. Names
+typed while taking an order are added. A guest's last order is kept with the name, for "Same again".
+A name is always optional, and can be added or corrected after the order was sent. Orders, the
+order being taken, guests, the shopping list, ingredients at home and swaps are kept in the browser's `localStorage`: they survive a
 reload and sync between tabs, but not between devices.
 
 ## Publish to GitHub Pages

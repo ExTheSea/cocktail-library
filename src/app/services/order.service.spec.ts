@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { OrderService } from './order.service';
+import { GuestService } from './guest.service';
+import { groupOrders, mergeByGuest, OrderService } from './order.service';
 
 describe('OrderService', () => {
   let service: OrderService;
@@ -45,7 +46,11 @@ describe('OrderService', () => {
 
     service.assign(service.tickets()[0], ' Anna ');
     expect(service.orders().map((o) => o.guest)).toEqual(['Anna', 'Anna', 'Order 2']);
-    expect(service.recentGuests()).toEqual(['Anna']);
+    expect(
+      TestBed.inject(GuestService)
+        .here()
+        .map((g) => g.name),
+    ).toEqual(['Anna']);
 
     service.assign(service.tickets()[0], '');
     expect(service.tickets().map((t) => t.guest)).toEqual(['Order 3', 'Order 2']);
@@ -65,5 +70,85 @@ describe('OrderService', () => {
     service.assign(service.tickets()[0], 'Anna');
     service.undo();
     expect(service.tickets()[0].guest).toBe('Anna');
+  });
+
+  function orderFor(guest: string, ...ids: string[]) {
+    service.setDraftGuest(guest);
+    order(...ids);
+  }
+
+  it('takes a sent order back into the draft', () => {
+    orderFor('Anna', '1', '3');
+
+    service.undo();
+    expect(service.orders()).toEqual([]);
+    expect(service.draft().guest).toBe('Anna');
+    expect(service.draftCount()).toBe(2);
+  });
+
+  it("does not mix a drink into someone else's unfinished order", () => {
+    service.addFor('Anna', '1');
+    service.addFor('Anna', '1');
+    service.addFor('Ben', '6');
+
+    expect(service.waiting().map((o) => [o.guest, o.cocktailId])).toEqual([
+      ['Anna', '1'],
+      ['Anna', '1'],
+    ]);
+    expect(service.draft()).toEqual({
+      guest: 'Ben',
+      lines: [{ cocktailId: '6', quantity: 1, note: '' }],
+    });
+  });
+
+  it('adds drinks without a name', () => {
+    service.addFor('', '1');
+    service.addFor('', '3');
+    expect(service.draftCount()).toBe(2);
+
+    service.sendDraft();
+    expect(service.tickets().map((t) => t.guest)).toEqual(['Order 1']);
+    expect(TestBed.inject(GuestService).all()).toEqual([]);
+  });
+
+  it('repeats the last order, also after served orders were cleared', () => {
+    service.changeDraft('1', 2);
+    service.setDraftNote('1', 'less sugar');
+    service.setDraftGuest('Anna');
+    service.sendDraft();
+    service.setStatus(service.orders(), 'served');
+    service.clearServed();
+
+    service.repeatLast('Anna');
+    expect(service.draft()).toEqual({
+      guest: 'Anna',
+      lines: [{ cocktailId: '1', quantity: 2, note: 'less sugar' }],
+    });
+  });
+
+  it('puts two orders of one guest together, and renames both', () => {
+    orderFor('Anna', '1');
+    orderFor('Tom', '3');
+    orderFor('anna', '6');
+
+    const merged = mergeByGuest(service.tickets());
+    expect(merged.map((t) => [t.guest, t.orders.length])).toEqual([
+      ['Anna', 2],
+      ['Tom', 1],
+    ]);
+
+    service.assign(merged[0], 'Eva');
+    expect(service.orders().map((o) => o.guest)).toEqual(['Eva', 'Tom', 'Eva']);
+  });
+
+  it('can group a drink across different notes', () => {
+    orderFor('Anna', '1');
+    orderFor('Lisa', '3');
+    service.changeDraft('1', 1);
+    service.setDraftNote('1', 'less sugar');
+    service.sendDraft();
+
+    expect(groupOrders(service.waiting())).toHaveLength(3);
+    expect(groupOrders(service.waiting(), false).map((g) => g.orders.length)).toEqual([2, 1]);
   });
 });

@@ -1,4 +1,12 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ingredientColor } from '../../data/ingredient-colors';
 import { I18n } from '../../i18n/i18n.service';
@@ -6,13 +14,14 @@ import { OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
 import { Alternatives } from '../../shared/alternatives';
 import { DrinkGlass } from '../../shared/drink-glass';
+import { GuestPicker } from '../../shared/guest-picker';
 import { Icon } from '../../shared/icon';
 import { Stepper } from '../../shared/stepper';
 import { SwapPicker } from '../../shared/swap-picker';
 
 @Component({
   selector: 'app-cocktail-detail',
-  imports: [Alternatives, DrinkGlass, Icon, RouterLink, Stepper, SwapPicker],
+  imports: [Alternatives, DrinkGlass, GuestPicker, Icon, RouterLink, Stepper, SwapPicker],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cocktail-detail.html',
 })
@@ -36,6 +45,23 @@ export class CocktailDetail {
   );
 
   protected ingredientColor = ingredientColor;
+
+  /** Whose order is being taken. A guest who was only picked, without a drink, does not count. */
+  protected draftGuest = computed(() =>
+    this.orderService.draftCount() ? this.orderService.draft().guest.trim() : '',
+  );
+  protected asking = signal(false);
+  private guestDialog = viewChild<ElementRef<HTMLDialogElement>>('guestDialog');
+
+  protected askGuest() {
+    this.asking.set(true);
+    this.guestDialog()?.nativeElement.showModal();
+  }
+
+  protected addFor(guest: string, cocktailId: string) {
+    this.orderService.addFor(guest, cocktailId);
+    this.guestDialog()?.nativeElement.close();
+  }
 
   protected get strength() {
     const text = this.i18n.t().recipe;

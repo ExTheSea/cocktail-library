@@ -1,19 +1,41 @@
 <div class="flex h-dvh flex-col bg-ground font-sans text-ink lg:flex-row-reverse">
-  <main class="relative min-h-0 min-w-0 flex-1">
-    <router-outlet />
-
-    <div class="pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3" role="status">
-      @if (orderService.lastChange(); as change) {
-        <div
-          class="scheme-dark pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-ground py-1.5 pl-4 pr-1.5 text-ink"
+  <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+    @if (orderService.draftCount(); as count) {
+      @if (!takingOrder()) {
+        <a
+          routerLink="/waiter"
+          [queryParams]="{ show: 'new' }"
+          class="flex min-h-12 shrink-0 items-center justify-between gap-4 bg-lemon px-4 py-1.5 leading-tight text-on-lemon lg:px-8"
         >
-          <span class="font-semibold">{{ change.message }}</span>
-          <button type="button" class="btn font-bold text-lemon" (click)="orderService.undo()">
-            {{ i18n.t().undo }}
-          </button>
-        </div>
+          <span class="min-w-0 font-semibold wrap-anywhere">{{
+            i18n.t().draftBar.unsent(orderService.draft().guest.trim(), count)
+          }}</span>
+          <span class="shrink-0 font-bold underline underline-offset-4">{{
+            i18n.t().draftBar.finish
+          }}</span>
+        </a>
       }
-    </div>
-  </main>
+    }
+    <main class="group relative min-h-0 flex-1">
+      <router-outlet />
+
+      <!-- Sits above a view's own buttons, which are marked with data-footer. -->
+      <div
+        class="pointer-events-none absolute inset-x-0 bottom-3 z-20 px-3 group-has-[[data-footer]]:bottom-20"
+        role="status"
+      >
+        @if (orderService.lastChange(); as change) {
+          <div
+            class="scheme-dark pointer-events-auto mx-auto flex max-w-md items-center justify-between gap-3 rounded-xl border-[1.5px] border-line bg-ground py-1.5 pl-4 pr-1.5 text-ink"
+          >
+            <span class="font-semibold">{{ change.message }}</span>
+            <button type="button" class="btn font-bold text-lemon" (click)="orderService.undo()">
+              {{ i18n.t().undo }}
+            </button>
+          </div>
+        }
+      </div>
+    </main>
+  </div>
   <app-navbar />
 </div>

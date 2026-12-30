@@ -30,37 +30,51 @@
     class="min-h-0 flex-1 flex-col lg:flex"
     [class]="showing() === 'new' ? 'flex' : 'hidden'"
   >
-    <div class="min-h-0 flex-1 overflow-auto px-4 pb-6 pt-4 lg:px-8 lg:pt-6">
+    @let guest = orderService.draft().guest;
+    <div #pane class="min-h-0 flex-1 overflow-auto px-4 pb-6 pt-4 lg:px-8 lg:pt-6">
       <h1 class="page-title mb-5 max-lg:sr-only">{{ t.newOrder }}</h1>
 
-      <label for="guest" class="mb-1.5 block font-bold">{{ t.guest }}</label>
-      <input
-        id="guest"
-        class="field"
-        autocomplete="off"
-        [placeholder]="t.guestPlaceholder"
-        [value]="orderService.draft().guest"
-        (input)="orderService.setDraftGuest(guest.value)"
-        #guest
-      />
-      @if (orderService.recentGuests().length) {
-        <div class="mt-2 flex flex-wrap gap-2">
-          @for (name of orderService.recentGuests(); track name) {
-            <button
-              type="button"
-              class="min-h-10 rounded-full border-[1.5px] px-4 font-semibold"
-              [class]="
-                orderService.draft().guest === name
-                  ? 'border-action bg-action text-on-action'
-                  : 'border-line'
-              "
-              (click)="orderService.setDraftGuest(name)"
-            >
-              {{ name }}
-            </button>
-          }
+      @if (choosing() || !guest) {
+        <div class="mb-1 flex items-center justify-between gap-3">
+          <h2 class="section-title">
+            {{ i18n.t().guests.who }}
+            <span class="text-base font-normal text-muted">{{ i18n.t().guests.optional }}</span>
+          </h2>
+          <button
+            type="button"
+            class="min-h-11 font-semibold underline underline-offset-4"
+            (click)="guestDialog.open()"
+          >
+            {{ i18n.t().guests.list }}
+          </button>
         </div>
+        <app-guest-picker [selected]="guest" (typed)="typeGuest($event)" (picked)="pick($event)" />
+        @if (guests.here().length) {
+          <p class="mt-2 text-muted">{{ i18n.t().guests.stillToOrder(stillToOrder()) }}</p>
+        }
+      } @else {
+        <div class="flex flex-wrap items-center gap-x-4">
+          <h2 class="page-title min-w-0 wrap-anywhere">{{ guest }}</h2>
+          <button
+            type="button"
+            class="min-h-11 font-semibold underline underline-offset-4"
+            [attr.aria-label]="i18n.t().guestName.label(guest)"
+            (click)="choosing.set(true)"
+          >
+            {{ i18n.t().guestName.change }}
+          </button>
+        </div>
+        @if (sameAgain(); as drinks) {
+          <button
+            type="button"
+            class="btn btn-quiet mt-2 w-full bg-paper"
+            (click)="orderService.repeatLast(guest)"
+          >
+            {{ t.sameAgain(drinks) }}
+          </button>
+        }
       }
+      <app-guest-dialog #guestDialog />
 
       <app-drink-filter class="mb-3 mt-5" [(query)]="query" [(filter)]="filter" />
 
@@ -94,7 +108,7 @@
     </div>
 
     @if (orderService.draftCount(); as count) {
-      <div class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
+      <div data-footer class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
         <ul
           class="mb-2 max-h-[38dvh] overflow-auto lg:block lg:max-h-[32dvh]"
           [class.hidden]="!reviewing()"
@@ -131,10 +145,16 @@
           >
             {{ reviewing() ? t.hideDetails : t.editDetails }}
           </button>
-          <button type="button" class="btn btn-primary flex-1" (click)="send()">
-            {{ t.send(count) }}
+          <button type="button" class="btn btn-primary flex-1" (click)="send(pane)">
+            {{ t.send(count, guest.trim()) }}
           </button>
         </div>
+      </div>
+    } @else if (orderService.waiting().length) {
+      <div data-footer class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
+        <a routerLink="/bar" class="btn btn-primary w-full">{{
+          t.goToBar(orderService.waiting().length)
+        }}</a>
       </div>
     }
   </section>

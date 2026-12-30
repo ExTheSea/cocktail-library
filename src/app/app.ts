@@ -1,12 +1,12 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { I18n } from './i18n/i18n.service';
 import { Navbar } from './navbar/navbar';
 import { OrderService } from './services/order.service';
 
 @Component({
   selector: 'app-root',
-  imports: [Navbar, RouterOutlet],
+  imports: [Navbar, RouterLink, RouterOutlet],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './app.html',
 })
@@ -14,9 +14,14 @@ export class App {
   protected i18n = inject(I18n);
   protected orderService = inject(OrderService);
 
+  /** The order screen shows the unsent order itself. */
+  protected takingOrder = signal(false);
+
   constructor() {
     inject(Router).events.subscribe((event) => {
-      if (event instanceof NavigationEnd) this.orderService.dismissUndo();
+      if (!(event instanceof NavigationEnd)) return;
+      this.orderService.dismissUndo();
+      this.takingOrder.set(event.urlAfterRedirects.startsWith('/waiter'));
     });
   }
 }

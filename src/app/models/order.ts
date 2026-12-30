@@ -25,6 +25,15 @@ export interface Draft {
   lines: DraftLine[];
 }
 
+/** Someone on the guest list. */
+export interface Guest {
+  name: string;
+  /** Here tonight. */
+  here: boolean;
+  /** Their latest order, to repeat it. */
+  last?: DraftLine[];
+}
+
 /** Identical drinks shown as one row. */
 export interface OrderGroup {
   key: string;

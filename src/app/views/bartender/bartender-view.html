@@ -42,10 +42,8 @@
                     <span class="drink-name block text-[1.75rem]">{{
                       i18n.cocktailName(batch.cocktailId)
                     }}</span>
-                    @if (batch.note) {
-                      <span class="block font-bold text-lemon">{{ batch.note }}</span>
-                    }
                     <span class="block text-muted">{{ guests(batch) }}</span>
+                    <ng-container *ngTemplateOutlet="specials; context: { $implicit: batch }" />
                   </span>
                   <span
                     class="shrink-0 self-start pt-1 tabular-nums"
@@ -70,6 +68,9 @@
           <h2 class="drink-name mb-4 text-5xl font-black">
             {{ shown.orders.length }} {{ i18n.cocktailName(shown.cocktailId) }}
           </h2>
+          <div class="mb-3 text-lg empty:hidden">
+            <ng-container *ngTemplateOutlet="specials; context: { $implicit: shown }" />
+          </div>
           <ng-container *ngTemplateOutlet="recipe; context: { $implicit: shown }" />
         </div>
       </div>
@@ -117,7 +118,7 @@
                 type="button"
                 class="btn btn-quiet shrink-0"
                 [attr.aria-label]="t.servedLabel(i18n.guest(ticket.guest))"
-                (click)="orderService.setStatus(ticket.ready, 'served')"
+                (click)="orderService.setStatus(ticket.orders, 'served')"
               >
                 <app-icon name="check" />{{ t.served }}
               </button>
@@ -126,6 +127,15 @@
         }
       </ul>
     </section>
+  }
+</ng-template>
+
+<!-- Same drink, but not quite: who gets it differently. -->
+<ng-template #specials let-batch>
+  @for (special of withNote(batch); track special.key) {
+    <span class="block font-bold text-lemon"
+      >{{ special.orders.length }} × {{ special.note }} ({{ guests(special) }})</span
+    >
   }
 </ng-template>
 
@@ -183,22 +193,34 @@
       </details>
     }
   }
-  <div class="flex gap-2">
-    @if (count > 1) {
-      <button
-        type="button"
-        class="btn btn-quiet min-h-14"
-        (click)="finish(batch.orders.slice(0, 1), page)"
-      >
-        {{ t.onlyOneReady }}
-      </button>
-    }
-    <button
-      type="button"
-      class="btn btn-lemon min-h-14 flex-1 text-lg"
-      (click)="finish(batch.orders, page)"
-    >
-      <app-icon name="check" />{{ t.allReady(count) }}
-    </button>
-  </div>
+  @let done = picked(batch);
+  @if (count > 1) {
+    <p class="mb-2 text-muted">{{ t.onlySome }}</p>
+    <div class="mb-4 flex flex-wrap gap-2">
+      @for (order of batch.orders; track order.id) {
+        @let on = done.includes(order);
+        <button
+          type="button"
+          class="inline-flex min-h-11 items-center gap-1.5 rounded-3xl border-[1.5px] px-4 text-left font-semibold leading-tight"
+          [class]="on ? 'border-ink bg-ink text-ground' : 'border-line'"
+          [attr.aria-pressed]="on"
+          (click)="toggle(order)"
+        >
+          @if (on) {
+            <app-icon name="check" [size]="17" />
+          }
+          {{ i18n.guest(order.guest) }}{{ order.note ? ', ' + order.note : '' }}
+        </button>
+      }
+    </div>
+  }
+  <button
+    type="button"
+    class="btn btn-lemon min-h-14 w-full text-lg"
+    (click)="finish(done.length ? done : batch.orders, page)"
+  >
+    <app-icon name="check" />{{
+      done.length && done.length < count ? t.someReady(done.length, count) : t.allReady(count)
+    }}
+  </button>
 </ng-template>

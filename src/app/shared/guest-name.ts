@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { I18n } from '../i18n/i18n.service';
 import { Ticket } from '../models/order';
+import { GuestService } from '../services/guest.service';
 import { isNamed, OrderService } from '../services/order.service';
 
 /** Who an order is for, with a way to fill in or correct the name after it was sent. */
@@ -36,8 +37,8 @@ import { isNamed, OrderService } from '../services/order.service';
         (blur)="save(field.value)"
       />
       <datalist [id]="'guests-' + ticket().id">
-        @for (name of orderService.recentGuests(); track name) {
-          <option [value]="name"></option>
+        @for (guest of guests.all(); track guest.name) {
+          <option [value]="guest.name"></option>
         }
       </datalist>
     } @else {
@@ -59,7 +60,8 @@ import { isNamed, OrderService } from '../services/order.service';
 })
 export class GuestName {
   protected i18n = inject(I18n);
-  protected orderService = inject(OrderService);
+  protected guests = inject(GuestService);
+  private orderService = inject(OrderService);
   private injector = inject(Injector);
 
   ticket = input.required<Ticket>();
