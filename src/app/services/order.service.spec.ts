@@ -101,6 +101,20 @@ describe('OrderService', () => {
     });
   });
 
+  it('orders directly without touching the order being taken', () => {
+    service.setDraftGuest('Anna');
+    service.changeDraft('1', 2);
+    const draft = service.draft();
+
+    service.orderNow('Ben', '6');
+    expect(service.waiting().map((o) => [o.guest, o.cocktailId])).toEqual([['Ben', '6']]);
+    expect(service.draft()).toEqual(draft);
+
+    service.undo();
+    expect(service.orders()).toEqual([]);
+    expect(service.draft()).toEqual(draft);
+  });
+
   it('adds drinks without a name', () => {
     service.addFor('', '1');
     service.addFor('', '3');

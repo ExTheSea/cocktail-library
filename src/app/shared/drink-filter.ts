@@ -2,6 +2,7 @@ import { Component, inject, model, ChangeDetectionStrategy } from '@angular/core
 import { FormsModule } from '@angular/forms';
 import { Filter, FILTERS } from '../data/cocktail-lookup';
 import { I18n } from '../i18n/i18n.service';
+import { GuestViewService } from '../services/guest-view.service';
 import { PantryService } from '../services/pantry.service';
 import { Icon } from './icon';
 import { PantryDialog } from './pantry-dialog';
@@ -38,35 +39,40 @@ import { PantryDialog } from './pantry-dialog';
         </button>
       }
     </div>
-    <div class="mt-2 flex flex-wrap gap-2">
-      <button
-        type="button"
-        class="inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-4 font-semibold"
-        [class]="
-          pantry.onlyMakeable() ? 'border-action bg-action text-on-action' : 'border-line text-ink'
-        "
-        [attr.aria-pressed]="pantry.onlyMakeable()"
-        (click)="pantry.onlyMakeable.set(!pantry.onlyMakeable())"
-      >
-        @if (pantry.onlyMakeable()) {
-          <app-icon name="check" [size]="18" />
-        }
-        {{ i18n.t().pantry.onlyMakeable(pantry.makeable().length) }}
-      </button>
-      <button
-        type="button"
-        class="min-h-10 px-2 font-semibold underline underline-offset-4"
-        (click)="dialog.open()"
-      >
-        {{ i18n.t().pantry.open }}
-      </button>
-    </div>
-    <app-pantry-dialog #dialog />
+    @if (!guestView.on()) {
+      <div class="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          class="inline-flex min-h-10 items-center gap-1.5 rounded-full border-[1.5px] px-4 font-semibold"
+          [class]="
+            pantry.onlyMakeable()
+              ? 'border-action bg-action text-on-action'
+              : 'border-line text-ink'
+          "
+          [attr.aria-pressed]="pantry.onlyMakeable()"
+          (click)="pantry.onlyMakeable.set(!pantry.onlyMakeable())"
+        >
+          @if (pantry.onlyMakeable()) {
+            <app-icon name="check" [size]="18" />
+          }
+          {{ i18n.t().pantry.onlyMakeable(pantry.makeable().length) }}
+        </button>
+        <button
+          type="button"
+          class="min-h-10 px-2 font-semibold underline underline-offset-4"
+          (click)="dialog.open()"
+        >
+          {{ i18n.t().pantry.open }}
+        </button>
+      </div>
+      <app-pantry-dialog #dialog />
+    }
   `,
 })
 export class DrinkFilter {
   protected i18n = inject(I18n);
   protected pantry = inject(PantryService);
+  protected guestView = inject(GuestViewService);
 
   filters = FILTERS;
   query = model('');

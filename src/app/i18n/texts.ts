@@ -67,6 +67,7 @@ const EN = {
 
   guests: {
     who: 'Who is it for?',
+    chooseToOrder: (drink: string) => `Choose your name to order 1 ${drink}.`,
     list: 'Guest list',
     optional: 'optional',
     noName: 'No name',
@@ -88,6 +89,15 @@ const EN = {
     remove: (name: string) => `Remove ${name} from the list`,
     done: 'Done',
     close: 'Close',
+  },
+
+  guestView: {
+    enter: 'Guest view',
+    leave: 'Leave guest view',
+    leaveTitle: 'Leave guest view?',
+    leaveHint: 'This brings back orders, bar and shopping. They are for whoever makes the drinks.',
+    stay: 'Keep browsing',
+    confirmLeave: 'Leave',
   },
 
   draftBar: {
@@ -137,6 +147,7 @@ const EN = {
     alternativesPerDrink: 'Alternatives (amounts per drink)',
     method: 'Method',
     addToOrder: 'Add to order',
+    orderNow: 'Order this drink',
     addFor: (guest: string) => `Add for ${guest}`,
     forGuest: (guest: string) => `For ${guest}`,
     missing: 'No recipe here',
@@ -271,6 +282,7 @@ const DE: Texts = {
 
   guests: {
     who: 'Für wen?',
+    chooseToOrder: (drink) => `Wähle deinen Namen, um 1 ${drink} zu bestellen.`,
     list: 'Gästeliste',
     optional: 'optional',
     noName: 'Ohne Namen',
@@ -292,6 +304,16 @@ const DE: Texts = {
     remove: (name) => `${name} von der Liste löschen`,
     done: 'Fertig',
     close: 'Schließen',
+  },
+
+  guestView: {
+    enter: 'Für Gäste',
+    leave: 'Gästeansicht verlassen',
+    leaveTitle: 'Gästeansicht verlassen?',
+    leaveHint:
+      'Dann erscheinen wieder Bestellungen, Bar und Einkauf. Sie sind für alle, die mixen.',
+    stay: 'Weiter stöbern',
+    confirmLeave: 'Verlassen',
   },
 
   draftBar: {
@@ -341,6 +363,7 @@ const DE: Texts = {
     alternativesPerDrink: 'Alternativen (Mengen pro Drink)',
     method: 'Zubereitung',
     addToOrder: 'Zur Bestellung hinzufügen',
+    orderNow: 'Diesen Drink bestellen',
     addFor: (guest) => `Für ${guest} hinzufügen`,
     forGuest: (guest) => `Für ${guest}`,
     missing: 'Kein Rezept gefunden',

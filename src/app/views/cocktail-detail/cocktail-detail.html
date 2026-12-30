@@ -58,7 +58,7 @@
                       }}</span>
                     }
                   </span>
-                  @if (first && pantry.canSwap(drink.id, original)) {
+                  @if (first && !guestView.on() && pantry.canSwap(drink.id, original)) {
                     <button
                       type="button"
                       class="-my-1 min-h-11 px-2 text-base font-semibold underline underline-offset-4"
@@ -101,39 +101,49 @@
     </div>
 
     @let guest = draftGuest();
-    <div data-footer class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
-      <div class="mx-auto flex max-w-5xl items-center justify-end gap-2">
-        @if (!orderService.draftCount()) {
+    @if (guestView.on()) {
+      <div data-footer class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
+        <div class="mx-auto flex max-w-5xl justify-end">
           <button type="button" class="btn btn-primary w-full md:w-72" (click)="askGuest()">
-            <app-icon name="plus" />{{ t.addToOrder }}
+            {{ t.orderNow }}
           </button>
-        } @else {
-          <button type="button" class="btn btn-quiet shrink-0" (click)="askGuest()">
-            {{ i18n.t().guests.someoneElse }}
-          </button>
-          @if (quantity() === 0) {
-            <button
-              type="button"
-              class="btn btn-primary min-w-0 flex-1 md:max-w-72"
-              (click)="orderService.changeDraft(drink.id, 1)"
-            >
-              <app-icon name="plus" /><span class="min-w-0 wrap-anywhere">{{
-                guest ? t.addFor(guest) : t.addToOrder
-              }}</span>
+        </div>
+      </div>
+    } @else {
+      <div data-footer class="border-t-[1.5px] border-line bg-paper px-4 py-2.5 lg:px-8">
+        <div class="mx-auto flex max-w-5xl items-center justify-end gap-2">
+          @if (!orderService.draftCount()) {
+            <button type="button" class="btn btn-primary w-full md:w-72" (click)="askGuest()">
+              <app-icon name="plus" />{{ t.addToOrder }}
             </button>
           } @else {
-            <span class="min-w-0 flex-1 text-right font-bold leading-tight wrap-anywhere">{{
-              guest && t.forGuest(guest)
-            }}</span>
-            <app-stepper
-              [count]="quantity()"
-              [label]="drink.name"
-              (step)="orderService.changeDraft(drink.id, $event)"
-            />
+            <button type="button" class="btn btn-quiet shrink-0" (click)="askGuest()">
+              {{ i18n.t().guests.someoneElse }}
+            </button>
+            @if (quantity() === 0) {
+              <button
+                type="button"
+                class="btn btn-primary min-w-0 flex-1 md:max-w-72"
+                (click)="orderService.changeDraft(drink.id, 1)"
+              >
+                <app-icon name="plus" /><span class="min-w-0 wrap-anywhere">{{
+                  guest ? t.addFor(guest) : t.addToOrder
+                }}</span>
+              </button>
+            } @else {
+              <span class="min-w-0 flex-1 text-right font-bold leading-tight wrap-anywhere">{{
+                guest && t.forGuest(guest)
+              }}</span>
+              <app-stepper
+                [count]="quantity()"
+                [label]="drink.name"
+                (step)="orderService.changeDraft(drink.id, $event)"
+              />
+            }
           }
-        }
+        </div>
       </div>
-    </div>
+    }
 
     <dialog
       #guestDialog
@@ -145,7 +155,9 @@
       <div class="mb-4 flex items-start gap-3">
         <div class="flex-1">
           <h2 id="who-title" class="page-title">{{ i18n.t().guests.who }}</h2>
-          <p class="mt-2 text-muted">1 {{ drink.name }}</p>
+          <p class="mt-2 text-muted">
+            {{ guestView.on() ? i18n.t().guests.chooseToOrder(drink.name) : '1 ' + drink.name }}
+          </p>
         </div>
         <button
           type="button"
@@ -158,11 +170,13 @@
       </div>
       @if (asking()) {
         <app-guest-picker
-          [optional]="!orderService.draftCount() || !!guest"
+          [optional]="guestView.on() || !orderService.draftCount() || !!guest"
           (picked)="addFor($event, drink.id)"
         />
-        @if (orderService.draftCount(); as count) {
-          <p class="mt-4 font-semibold">{{ i18n.t().guests.sendsFirst(guest, count) }}</p>
+        @if (!guestView.on() && orderService.draftCount()) {
+          <p class="mt-4 font-semibold">
+            {{ i18n.t().guests.sendsFirst(guest, orderService.draftCount()) }}
+          </p>
         }
       }
     </dialog>

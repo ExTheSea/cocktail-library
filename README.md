@@ -58,6 +58,13 @@ A name is always optional, and can be added or corrected after the order was sen
 order being taken, guests, the shopping list, ingredients at home and swaps are kept in the browser's `localStorage`: they survive a
 reload and sync between tabs, but not between devices.
 
+### Guest view
+
+"Guest view" on the menu is for handing the phone to guests: only the drinks that can be made, without
+navigation, orders, ingredients at home or swaps. The other screens can't be opened until "Leave guest
+view" at the bottom is confirmed. Guests can order a drink under their name; it goes straight to the bar
+and leaves the order the host is taking alone. It is a guard against stray taps, not a lock.
+
 ## Publish to GitHub Pages
 
 ```bash

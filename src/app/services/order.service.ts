@@ -133,10 +133,18 @@ export class OrderService {
 
   sendDraft() {
     const sent = this.draft();
-    const { lines } = sent;
-    if (!lines.length) return;
+    if (!sent.lines.length) return;
+    this.draft.set(EMPTY_DRAFT);
+    this.place(sent, () => this.draft.set(sent));
+  }
 
-    const name = this.guests.arrive(sent.guest);
+  /** Sends one drink straight to the bar and leaves the order being taken alone. */
+  orderNow(guest: string, cocktailId: string) {
+    this.place({ guest, lines: [{ cocktailId, quantity: 1, note: '' }] });
+  }
+
+  private place({ guest, lines }: Draft, onUndo?: () => void) {
+    const name = this.guests.arrive(guest);
     const lastBefore = this.guests.last(name);
     if (name) this.guests.remember(name, lines);
 
@@ -156,13 +164,12 @@ export class OrderService {
       })),
     );
     this.orders.update((all) => [...all, ...orders]);
-    this.draft.set(EMPTY_DRAFT);
 
     const who = this.i18n.guest(shared.guest);
     this.announce(this.i18n.t().change.sent(who, this.describe(orders)), () => {
       this.orders.update((all) => all.filter((order) => order.ticketId !== ticketId));
-      this.draft.set(sent);
       if (name) this.guests.remember(name, lastBefore);
+      onUndo?.();
     });
   }
 

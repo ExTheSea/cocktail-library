@@ -12,6 +12,8 @@ import { NavigationEnd, NavigationStart, Router, RouterLink } from '@angular/rou
 import { Filter, searchCocktails } from '../../data/cocktail-lookup';
 import { I18n } from '../../i18n/i18n.service';
 import { MixedCocktail } from '../../models/cocktail';
+import { GuestViewService } from '../../services/guest-view.service';
+import { OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
 import { DrinkFilter } from '../../shared/drink-filter';
 import { DrinkGlass } from '../../shared/drink-glass';
@@ -26,12 +28,20 @@ import { LanguageSwitch } from '../../shared/language-switch';
 export class BrowseView {
   protected i18n = inject(I18n);
   protected pantry = inject(PantryService);
+  protected guestView = inject(GuestViewService);
+  private orderService = inject(OrderService);
   private router = inject(Router);
 
   query = signal('');
   filter = signal<Filter>('All');
   cocktails = computed(() =>
-    searchCocktails(this.query(), this.filter(), this.i18n.language(), this.pantry.menu()),
+    searchCocktails(
+      this.query(),
+      this.filter(),
+      this.i18n.language(),
+      // Guests can't be offered what can't be made.
+      this.guestView.on() ? this.pantry.makeable() : this.pantry.menu(),
+    ),
   );
 
   private scrollPos = 0;
@@ -56,9 +66,18 @@ export class BrowseView {
       .join(', ');
   }
 
+  /** Starts the guest view with a fresh menu. */
+  protected handOver(page: HTMLElement) {
+    this.orderService.dismissUndo();
+    this.query.set('');
+    this.filter.set('All');
+    this.guestView.on.set(true);
+    page.scrollTo({ top: 0 });
+  }
+
   clearSearch() {
     this.query.set('');
     this.filter.set('All');
-    this.pantry.onlyMakeable.set(false);
+    if (!this.guestView.on()) this.pantry.onlyMakeable.set(false);
   }
 }

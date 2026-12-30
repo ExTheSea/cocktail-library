@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ingredientColor } from '../../data/ingredient-colors';
 import { I18n } from '../../i18n/i18n.service';
+import { GuestViewService } from '../../services/guest-view.service';
 import { OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
 import { Alternatives } from '../../shared/alternatives';
@@ -30,6 +31,7 @@ export class CocktailDetail {
   protected orderService = inject(OrderService);
 
   protected pantry = inject(PantryService);
+  protected guestView = inject(GuestViewService);
 
   private id = inject(ActivatedRoute).snapshot.paramMap.get('id');
   private drink = computed(() => this.pantry.find(this.id));
@@ -59,7 +61,9 @@ export class CocktailDetail {
   }
 
   protected addFor(guest: string, cocktailId: string) {
-    this.orderService.addFor(guest, cocktailId);
+    // Guests order for themselves; the host collects drinks and sends them together.
+    if (this.guestView.on()) this.orderService.orderNow(guest, cocktailId);
+    else this.orderService.addFor(guest, cocktailId);
     this.guestDialog()?.nativeElement.close();
   }
 

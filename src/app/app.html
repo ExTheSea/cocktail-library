@@ -1,7 +1,10 @@
-<div class="flex h-dvh flex-col bg-ground font-sans text-ink lg:flex-row-reverse">
+<div
+  class="flex h-dvh flex-col bg-ground font-sans text-ink"
+  [class.lg:flex-row-reverse]="!guestView.on()"
+>
   <div class="flex min-h-0 min-w-0 flex-1 flex-col">
     @if (orderService.draftCount(); as count) {
-      @if (!takingOrder()) {
+      @if (!takingOrder() && !guestView.on()) {
         <a
           routerLink="/waiter"
           [queryParams]="{ show: 'new' }"
@@ -37,5 +40,9 @@
       </div>
     </main>
   </div>
-  <app-navbar />
+  @if (guestView.on()) {
+    <app-guest-view-bar />
+  } @else {
+    <app-navbar />
+  }
 </div>
