@@ -16,13 +16,14 @@ import { ClockService } from '../../services/clock.service';
 import { groupOrders, mergeByGuest, OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
 import { Alternatives } from '../../shared/alternatives';
+import { BarPrep } from '../../shared/bar-prep';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { GuestName } from '../../shared/guest-name';
 import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-bartender-view',
-  imports: [Alternatives, DrinkGlass, GuestName, Icon, NgTemplateOutlet, RouterLink],
+  imports: [Alternatives, BarPrep, DrinkGlass, GuestName, Icon, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bartender-view.html',
 })
@@ -72,6 +73,9 @@ export class BartenderView {
     );
   }
 
+  /** The list of what to get out; folds away once the first drinks are done. */
+  protected preparing = signal(false);
+
   protected findCocktail = (id: string) => this.pantry.find(id);
 
   constructor() {
@@ -94,6 +98,7 @@ export class BartenderView {
     const batchesBefore = this.batches().length;
     this.orderService.setStatus(orders, 'ready');
     this.ticked.set(new Set());
+    this.preparing.set(false);
     if (this.batches().length < batchesBefore) {
       this.afterRender(() => page.scrollTo({ top: 0 }));
     }

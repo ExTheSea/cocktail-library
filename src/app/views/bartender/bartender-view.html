@@ -18,6 +18,10 @@
     </header>
 
     @if (current(); as shown) {
+      <!-- With a single drink its recipe already says it all. -->
+      @if (batches().length > 1) {
+        <app-bar-prep class="mb-4" [batches]="batches()" [(open)]="preparing" />
+      }
       <div class="gap-10 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div>
           <ul>

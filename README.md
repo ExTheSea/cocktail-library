@@ -50,7 +50,8 @@ language and remembers the choice. Data stays in English and is translated when 
 ## Orders
 
 A drink goes from waiting (made in Bar) to ready to served. Bar makes the same drink in one batch,
-also when notes differ, and lists ready drinks per guest until they are marked as served.
+also when notes differ, and lists ready drinks per guest until they are marked as served. "What you
+need" adds up glasses, garnishes and ingredients of everything still to make.
 
 "Guest list" on the order screen keeps everyone's name; before an evening, tap who is here. Names
 typed while taking an order are added. A guest's last order is kept with the name, for "Same again".

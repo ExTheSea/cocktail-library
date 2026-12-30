@@ -169,6 +169,14 @@ const EN = {
     emptyHint: 'Add a drink to see its ingredients here.',
   },
 
+  prep: {
+    title: 'What you need',
+    summary: (glasses: number, ingredients: number) =>
+      `${glasses} ${glasses === 1 ? 'glass' : 'glasses'}, ${ingredients} ${ingredients === 1 ? 'ingredient' : 'ingredients'}`,
+    glasses: 'Glasses',
+    garnishes: 'Garnishes',
+  },
+
   bar: {
     toMake: (count: number) => `${count} ${count === 1 ? 'drink' : 'drinks'} to make`,
     nothing: 'Nothing to make',
@@ -385,6 +393,14 @@ const DE: Texts = {
     clear: 'Neu beginnen',
     empty: 'Noch nichts auf der Liste',
     emptyHint: 'Füge einen Drink hinzu, um hier die Zutaten zu sehen.',
+  },
+
+  prep: {
+    title: 'Was du brauchst',
+    summary: (glasses, ingredients) =>
+      `${glasses} ${glasses === 1 ? 'Glas' : 'Gläser'}, ${ingredients} ${ingredients === 1 ? 'Zutat' : 'Zutaten'}`,
+    glasses: 'Gläser',
+    garnishes: 'Garnitur',
   },
 
   bar: {
