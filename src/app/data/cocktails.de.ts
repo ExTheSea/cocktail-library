@@ -146,7 +146,7 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
       {
         ingredient: 'Fresh Espresso',
         options: [
-          'Espressopulver: 1 gehäuften TL lösliches Espressopulver in 3 cl heißem Wasser auflösen und abkühlen lassen.',
+          'Lösliches Espressopulver: 1 gehäuften TL und 3 cl kaltes Wasser mit den anderen Zutaten in den Shaker geben. 10 bis 15 Sekunden ohne Eis shaken, bis sich das Pulver aufgelöst hat, dann Eis hinzugeben und wie gewohnt shaken.',
           'Cold-Brew-Konzentrat oder starker Kaffee aus der Herdkanne: gleiche Menge, etwas weniger Schaum.',
         ],
       },
@@ -243,7 +243,7 @@ export const COCKTAILS_DE: Record<string, RecipeText> = {
       {
         ingredient: 'Fresh Espresso',
         options: [
-          'Espressopulver: 2 gehäufte TL lösliches Espressopulver in 6 cl heißem Wasser auflösen und abkühlen lassen.',
+          'Lösliches Espressopulver: 2 gehäufte TL und 6 cl kaltes Wasser mit den anderen Zutaten in den Shaker geben. 10 bis 15 Sekunden ohne Eis shaken, bis sich das Pulver aufgelöst hat, dann Eis hinzugeben und wie gewohnt shaken.',
           'Cold-Brew-Konzentrat oder starker Kaffee aus der Herdkanne: gleiche Menge, etwas weniger Schaum.',
           'Entkoffeinierter Espresso, wenn es spät wird.',
         ],

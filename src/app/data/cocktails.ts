@@ -556,7 +556,7 @@ export const COCKTAILS: Cocktail[] = [
       {
         ingredient: 'Fresh Espresso',
         options: [
-          'Espresso powder: dissolve 1 heaped tsp instant espresso powder in 3 cl hot water and let it cool.',
+          'Instant espresso powder: put 1 heaped tsp and 3 cl cold water in the shaker with the other ingredients. Shake without ice for 10 to 15 seconds until dissolved, then add ice and shake as usual.',
           'Cold brew concentrate or strong moka pot coffee: same amount, slightly less foam.',
         ],
       },
@@ -872,7 +872,7 @@ export const COCKTAILS: Cocktail[] = [
       {
         ingredient: 'Fresh Espresso',
         options: [
-          'Espresso powder: dissolve 2 heaped tsp instant espresso powder in 6 cl hot water and let it cool.',
+          'Instant espresso powder: put 2 heaped tsp and 6 cl cold water in the shaker with the other ingredients. Shake without ice for 10 to 15 seconds until dissolved, then add ice and shake as usual.',
           'Cold brew concentrate or strong moka pot coffee: same amount, slightly less foam.',
           'Decaf espresso if it is getting late.',
         ],
