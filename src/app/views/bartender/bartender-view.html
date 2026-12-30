@@ -11,57 +11,60 @@
         }
       </h1>
       @if (orderService.ready().length; as ready) {
-        <a routerLink="/waiter" [queryParams]="{ show: 'open' }" class="btn btn-lemon">{{
-          t.readyToServe(ready)
-        }}</a>
+        <button type="button" class="btn btn-lemon" (click)="scrollToHandOut()">
+          {{ t.readyToServe(ready) }}
+        </button>
       }
     </header>
 
     @if (current(); as shown) {
       <div class="gap-10 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <ul>
-          @for (batch of batches(); track batch.key) {
-            @let open = batch.key === shown.key;
-            <li class="mb-2 overflow-hidden rounded-xl" [class]="open ? 'bg-paper' : ''">
-              <button
-                type="button"
-                class="flex w-full items-center gap-3 px-3 py-3 text-left"
-                [attr.aria-expanded]="open"
-                (click)="select(batch.key, row)"
-                #row
-              >
-                <span
-                  class="drink-name w-10 shrink-0 text-center text-5xl font-black tabular-nums"
-                  >{{ batch.orders.length }}</span
+        <div>
+          <ul>
+            @for (batch of batches(); track batch.key) {
+              @let open = batch.key === shown.key;
+              <li class="mb-2 overflow-hidden rounded-xl" [class]="open ? 'bg-paper' : ''">
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-3 px-3 py-3 text-left"
+                  [attr.aria-expanded]="open"
+                  (click)="select(batch.key, row)"
+                  #row
                 >
-                @if (findCocktail(batch.cocktailId); as cocktail) {
-                  <app-drink-glass [cocktail]="cocktail" class="h-16 w-13 shrink-0" />
-                }
-                <span class="min-w-0 flex-1">
-                  <span class="drink-name block text-[1.75rem]">{{
-                    i18n.cocktailName(batch.cocktailId)
-                  }}</span>
-                  @if (batch.note) {
-                    <span class="block font-bold text-lemon">{{ batch.note }}</span>
+                  <span
+                    class="drink-name w-10 shrink-0 text-center text-5xl font-black tabular-nums"
+                    >{{ batch.orders.length }}</span
+                  >
+                  @if (findCocktail(batch.cocktailId); as cocktail) {
+                    <app-drink-glass [cocktail]="cocktail" class="h-16 w-13 shrink-0" />
                   }
-                  <span class="block text-muted">{{ guests(batch) }}</span>
-                </span>
-                <span
-                  class="shrink-0 self-start pt-1 tabular-nums"
-                  [class]="
-                    clock.isLate(batch.orders[0].createdAt) ? 'font-bold text-late' : 'text-muted'
-                  "
-                  >{{ clock.waited(batch.orders[0].createdAt) }}</span
-                >
-              </button>
-              @if (open) {
-                <div class="px-4 pb-4 md:hidden">
-                  <ng-container *ngTemplateOutlet="recipe; context: { $implicit: batch }" />
-                </div>
-              }
-            </li>
-          }
-        </ul>
+                  <span class="min-w-0 flex-1">
+                    <span class="drink-name block text-[1.75rem]">{{
+                      i18n.cocktailName(batch.cocktailId)
+                    }}</span>
+                    @if (batch.note) {
+                      <span class="block font-bold text-lemon">{{ batch.note }}</span>
+                    }
+                    <span class="block text-muted">{{ guests(batch) }}</span>
+                  </span>
+                  <span
+                    class="shrink-0 self-start pt-1 tabular-nums"
+                    [class]="
+                      clock.isLate(batch.orders[0].createdAt) ? 'font-bold text-late' : 'text-muted'
+                    "
+                    >{{ clock.waited(batch.orders[0].createdAt) }}</span
+                  >
+                </button>
+                @if (open) {
+                  <div class="px-4 pb-4 md:hidden">
+                    <ng-container *ngTemplateOutlet="recipe; context: { $implicit: batch }" />
+                  </div>
+                }
+              </li>
+            }
+          </ul>
+          <ng-container *ngTemplateOutlet="handOut" />
+        </div>
 
         <div class="hidden self-start rounded-xl bg-paper p-6 md:sticky md:top-4 md:block">
           <h2 class="drink-name mb-4 text-5xl font-black">
@@ -71,6 +74,7 @@
         </div>
       </div>
     } @else {
+      <ng-container *ngTemplateOutlet="handOut" />
       <p class="mb-5 max-w-prose text-lg text-muted">
         {{ t.emptyHint }}
       </p>
@@ -80,6 +84,50 @@
     }
   </div>
 </div>
+
+<ng-template #handOut>
+  @if (toHandOut().length) {
+    <section id="hand-out" class="mb-8 mt-6 scroll-mt-4">
+      <h2 class="section-title mb-2">{{ t.handOut }}</h2>
+      <ul>
+        @for (ticket of toHandOut(); track ticket.id) {
+          <li class="mb-2 rounded-xl bg-paper px-4 pb-3 pt-1">
+            <app-guest-name [ticket]="ticket" />
+            <div class="flex items-end gap-3">
+              <ul class="min-w-0 flex-1">
+                @for (line of ticket.lines; track line.key) {
+                  <li class="flex items-center gap-3 py-1">
+                    @if (findCocktail(line.cocktailId); as cocktail) {
+                      <app-drink-glass [cocktail]="cocktail" class="h-11 w-9 shrink-0" />
+                    }
+                    <span class="min-w-0">
+                      <span class="drink-name text-2xl"
+                        >{{ line.orders.length }} {{ i18n.cocktailName(line.cocktailId) }}</span
+                      >
+                      @if (line.note) {
+                        <span class="block text-sm font-semibold leading-tight">{{
+                          line.note
+                        }}</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+              <button
+                type="button"
+                class="btn btn-quiet shrink-0"
+                [attr.aria-label]="t.servedLabel(i18n.guest(ticket.guest))"
+                (click)="orderService.setStatus(ticket.ready, 'served')"
+              >
+                <app-icon name="check" />{{ t.served }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</ng-template>
 
 <ng-template #recipe let-batch>
   @let count = batch.orders.length;

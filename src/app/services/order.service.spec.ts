@@ -38,4 +38,32 @@ describe('OrderService', () => {
     service.undo();
     expect(service.orders()).toHaveLength(2);
   });
+
+  it('assigns a sent order to a guest, and only that order', () => {
+    order('1', '3');
+    order('1');
+
+    service.assign(service.tickets()[0], ' Anna ');
+    expect(service.orders().map((o) => o.guest)).toEqual(['Anna', 'Anna', 'Order 2']);
+    expect(service.recentGuests()).toEqual(['Anna']);
+
+    service.assign(service.tickets()[0], '');
+    expect(service.tickets().map((t) => t.guest)).toEqual(['Order 3', 'Order 2']);
+  });
+
+  it('keeps an unnamed order as it is when no name is given', () => {
+    order('1');
+
+    service.assign(service.tickets()[0], ' ');
+    expect(service.tickets()[0].guest).toBe('Order 1');
+  });
+
+  it('does not lose a name to undoing an earlier change', () => {
+    order('1');
+    service.setStatus(service.orders(), 'ready');
+
+    service.assign(service.tickets()[0], 'Anna');
+    service.undo();
+    expect(service.tickets()[0].guest).toBe('Anna');
+  });
 });

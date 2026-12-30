@@ -49,7 +49,9 @@ language and remembers the choice. Data stays in English and is translated when 
 
 ## Orders
 
-A drink goes from waiting (made in Bar) to ready (brought out in Orders) to served. Orders, the
+A drink goes from waiting (made in Bar) to ready to served. Ready drinks stay listed per guest in
+both Bar and Orders until they are marked as served. Naming the guest is optional, and can also be
+done or corrected after the order was sent. Orders, the
 order being taken, the shopping list, ingredients at home and swaps are kept in the browser's `localStorage`: they survive a
 reload and sync between tabs, but not between devices.
 

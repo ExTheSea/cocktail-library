@@ -17,11 +17,12 @@ import { groupOrders, OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
 import { Alternatives } from '../../shared/alternatives';
 import { DrinkGlass } from '../../shared/drink-glass';
+import { GuestName } from '../../shared/guest-name';
 import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-bartender-view',
-  imports: [Alternatives, DrinkGlass, Icon, NgTemplateOutlet, RouterLink],
+  imports: [Alternatives, DrinkGlass, GuestName, Icon, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bartender-view.html',
 })
@@ -33,6 +34,18 @@ export class BartenderView {
 
   /** Identical drinks are made together; the batch with the longest wait comes first. */
   protected batches = computed(() => groupOrders(this.orderService.waiting()));
+
+  /** Finished drinks stay on show per order, until they are with whoever ordered them. */
+  protected toHandOut = computed(() =>
+    this.orderService
+      .tickets()
+      .map((ticket) => ({
+        ...ticket,
+        ready: ticket.orders.filter((order) => order.status === 'ready'),
+      }))
+      .filter((ticket) => ticket.ready.length > 0)
+      .map((ticket) => ({ ...ticket, lines: groupOrders(ticket.ready) })),
+  );
 
   private injector = inject(Injector);
   private lastFinish = 0;
@@ -66,6 +79,10 @@ export class BartenderView {
     if (this.batches().length < batchesBefore) {
       this.afterRender(() => page.scrollTo({ top: 0 }));
     }
+  }
+
+  protected scrollToHandOut() {
+    document.getElementById('hand-out')?.scrollIntoView({ behavior: 'smooth' });
   }
 
   private afterRender(callback: () => void) {

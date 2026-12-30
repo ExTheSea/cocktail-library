@@ -8,6 +8,9 @@ const UNDO_MS = 7000;
 
 const newId = () => Math.random().toString(36).slice(2, 11);
 
+/** Orders without a guest are called "Order 3". */
+export const isNamed = (guest: string) => !/^Order \d+$/.test(guest);
+
 /** Groups identical drinks (same recipe, same note), keeping the order they came in. */
 export function groupOrders(orders: Order[]): OrderGroup[] {
   const groups = new Map<string, OrderGroup>();
@@ -62,7 +65,7 @@ export class OrderService {
   readonly recentGuests = computed(() => {
     const names = this.tickets()
       .map((ticket) => ticket.guest)
-      .filter((guest) => !/^Order \d+$/.test(guest))
+      .filter(isNamed)
       .reverse();
     return [...new Set(names)].slice(0, 6);
   });
@@ -117,6 +120,16 @@ export class OrderService {
     );
     this.orders.update((all) => [...all, ...orders]);
     this.draft.set(EMPTY_DRAFT);
+  }
+
+  /** Says who an order is for after it was sent; an empty name takes the guest off again. */
+  assign(ticket: Ticket, name: string) {
+    const guest = name.trim() || (isNamed(ticket.guest) ? this.nextOrderName() : ticket.guest);
+    if (guest === ticket.guest) return;
+    this.dismissUndo(); // It would bring back the old name.
+    this.orders.update((all) =>
+      all.map((order) => (order.ticketId === ticket.id ? { ...order, guest } : order)),
+    );
   }
 
   setStatus(orders: Order[], status: OrderStatus) {

@@ -150,7 +150,7 @@
     @for (ticket of openTickets(); track ticket.id) {
       <article class="mb-3 overflow-hidden rounded-md bg-paper">
         <header class="flex items-baseline justify-between gap-3 px-4 pb-1 pt-3">
-          <h3 class="text-xl font-extrabold">{{ i18n.guest(ticket.guest) }}</h3>
+          <app-guest-name class="flex-1" [ticket]="ticket" />
           <span
             class="shrink-0 tabular-nums"
             [class]="clock.isLate(ticket.createdAt) ? 'font-bold text-late' : 'text-muted'"

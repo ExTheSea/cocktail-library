@@ -8,6 +8,7 @@ import { groupOrders, OrderService } from '../../services/order.service';
 import { PantryService } from '../../services/pantry.service';
 import { DrinkFilter } from '../../shared/drink-filter';
 import { DrinkGlass } from '../../shared/drink-glass';
+import { GuestName } from '../../shared/guest-name';
 import { Icon } from '../../shared/icon';
 import { Stepper } from '../../shared/stepper';
 
@@ -16,7 +17,7 @@ const withStatus = (ticket: Ticket, status: OrderStatus) =>
 
 @Component({
   selector: 'app-waiter-view',
-  imports: [DrinkFilter, DrinkGlass, Icon, Stepper],
+  imports: [DrinkFilter, DrinkGlass, GuestName, Icon, Stepper],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './waiter-view.html',
 })

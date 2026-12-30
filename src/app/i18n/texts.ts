@@ -58,6 +58,13 @@ const EN = {
     other: 'Something else …',
   },
 
+  guestName: {
+    add: 'Add name',
+    change: 'Change',
+    placeholder: 'Who is it for?',
+    label: (name: string) => `Name for this order, now ${name}`,
+  },
+
   stepper: {
     less: (name: string) => `One less ${name}`,
     more: (name: string) => `One more ${name}`,
@@ -124,6 +131,9 @@ const EN = {
     readyToServe: (count: number) => `${count} ready to serve`,
     emptyHint:
       'New orders show up here, with identical drinks grouped so you can make them in one go.',
+    handOut: 'Ready to hand out',
+    served: 'Served',
+    servedLabel: (name: string) => `Mark the ready drinks for ${name} as served`,
     takeOrder: 'Take an order',
     ingredient: 'Ingredient',
     oneDrink: 'One drink',
@@ -217,6 +227,13 @@ const DE: Texts = {
     other: 'Etwas anderes …',
   },
 
+  guestName: {
+    add: 'Name hinzufügen',
+    change: 'Ändern',
+    placeholder: 'Für wen?',
+    label: (name) => `Name für diese Bestellung, jetzt ${name}`,
+  },
+
   stepper: {
     less: (name) => `${name}: einer weniger`,
     more: (name) => `${name}: einer mehr`,
@@ -285,6 +302,9 @@ const DE: Texts = {
     readyToServe: (count) => `${count} servierbereit`,
     emptyHint:
       'Neue Bestellungen erscheinen hier. Gleiche Drinks werden gruppiert, damit du sie in einem Rutsch mixen kannst.',
+    handOut: 'Fertig zum Verteilen',
+    served: 'Serviert',
+    servedLabel: (name) => `Fertige Drinks für ${name} als serviert markieren`,
     takeOrder: 'Bestellung aufnehmen',
     ingredient: 'Zutat',
     oneDrink: 'Ein Drink',
