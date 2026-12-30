@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, ChangeDetectionStrategy } from '@angular/core';
 import { ingredientColor } from '../data/ingredient-colors';
 import { Cocktail } from '../models/cocktail';
 
@@ -89,6 +89,7 @@ let nextId = 0;
 @Component({
   selector: 'app-drink-glass',
   host: { class: 'block', 'aria-hidden': 'true' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <svg viewBox="0 0 100 120" class="block h-full w-full overflow-visible">
       <clipPath [attr.id]="clipId">

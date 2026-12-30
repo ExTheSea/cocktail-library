@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 
 export type IconName =
   'menu' | 'orders' | 'bar' | 'shopping' | 'search' | 'plus' | 'minus' | 'check' | 'close' | 'back';
@@ -6,6 +6,7 @@ export type IconName =
 @Component({
   selector: 'app-icon',
   host: { class: 'inline-flex shrink-0', 'aria-hidden': 'true' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <svg
       [attr.width]="size()"

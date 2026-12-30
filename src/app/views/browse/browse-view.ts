@@ -1,4 +1,12 @@
-import { Component, computed, ElementRef, inject, signal, ViewChild } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  signal,
+  ViewChild,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink } from '@angular/router';
 import { Filter, searchCocktails } from '../../data/cocktail-lookup';
@@ -8,6 +16,7 @@ import { DrinkGlass } from '../../shared/drink-glass';
 @Component({
   selector: 'app-browse-view',
   imports: [DrinkFilter, DrinkGlass, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './browse-view.html',
 })
 export class BrowseView {

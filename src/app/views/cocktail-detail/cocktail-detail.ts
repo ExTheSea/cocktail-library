@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { findCocktail } from '../../data/cocktail-lookup';
 import { ingredientColor } from '../../data/ingredient-colors';
@@ -11,6 +11,7 @@ import { Stepper } from '../../shared/stepper';
 @Component({
   selector: 'app-cocktail-detail',
   imports: [DrinkGlass, Icon, RouterLink, Stepper],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cocktail-detail.html',
 })
 export class CocktailDetail {

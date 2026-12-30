@@ -8,6 +8,7 @@ generating a shopping list. Published at <https://exthesea.github.io/cocktail-li
 ```bash
 npm install
 npm start          # http://localhost:4200
+npm test
 ```
 
 Recipes live in `src/app/data/cocktails.ts`. The drinks are drawn from that data: `glassType` picks

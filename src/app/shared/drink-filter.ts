@@ -1,4 +1,4 @@
-import { Component, model } from '@angular/core';
+import { Component, model, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Filter, FILTERS } from '../data/cocktail-lookup';
 import { Icon } from './icon';
@@ -8,6 +8,7 @@ import { Icon } from './icon';
   selector: 'app-drink-filter',
   imports: [FormsModule, Icon],
   host: { class: 'block min-w-0' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <div class="relative">
       <app-icon name="search" [size]="20" class="absolute left-3.5 top-3.5 text-muted" />

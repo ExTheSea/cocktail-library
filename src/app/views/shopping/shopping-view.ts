@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { COCKTAILS } from '../../data/cocktails';
 import { ShoppingService } from '../../services/shopping.service';
 import { formatAmount } from '../../shared/amount';
@@ -8,6 +8,7 @@ import { Stepper } from '../../shared/stepper';
 @Component({
   selector: 'app-shopping-view',
   imports: [DrinkGlass, Stepper],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shopping-view.html',
 })
 export class ShoppingView {

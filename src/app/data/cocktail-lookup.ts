@@ -19,7 +19,7 @@ export function searchCocktails(query: string, filter: Filter): Cocktail[] {
       const spirit = new RegExp(`\\b${filter}\\b`, 'i');
       if (!ingredients.some((name) => spirit.test(name))) return false;
     }
-    const text = [cocktail.name, cocktail.category, ...cocktail.tags, ...ingredients]
+    const text = [cocktail.name, cocktail.category, cocktail.tastingNotes, ...cocktail.tags, ...ingredients]
       .join(' ')
       .toLowerCase();
     return words.every((word) => text.includes(word));

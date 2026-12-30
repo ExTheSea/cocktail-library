@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { cocktailName, Filter, findCocktail, searchCocktails } from '../../data/cocktail-lookup';
 import { Order, OrderStatus, Ticket } from '../../models/order';
@@ -15,6 +15,7 @@ const withStatus = (ticket: Ticket, status: OrderStatus) =>
 @Component({
   selector: 'app-waiter-view',
   imports: [DrinkFilter, DrinkGlass, Icon, Stepper],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './waiter-view.html',
 })
 export class WaiterView {

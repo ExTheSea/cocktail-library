@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
@@ -20,6 +20,7 @@ interface Tab {
   selector: 'app-navbar',
   imports: [Icon, RouterLink],
   host: { class: 'block shrink-0' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './navbar.html',
 })
 export class Navbar {

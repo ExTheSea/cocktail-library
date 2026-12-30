@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { Icon } from './icon';
 
 /** Minus, count, plus. */
@@ -6,6 +6,7 @@ import { Icon } from './icon';
   selector: 'app-stepper',
   imports: [Icon],
   host: { class: 'inline-flex items-center shrink-0' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `
     <button
       type="button"

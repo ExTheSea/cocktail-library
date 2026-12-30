@@ -7,6 +7,7 @@ import {
   inject,
   Injector,
   signal,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { cocktailName, findCocktail } from '../../data/cocktail-lookup';
@@ -20,6 +21,7 @@ import { Icon } from '../../shared/icon';
 @Component({
   selector: 'app-bartender-view',
   imports: [DrinkGlass, Icon, NgTemplateOutlet, RouterLink],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bartender-view.html',
 })
 export class BartenderView {
