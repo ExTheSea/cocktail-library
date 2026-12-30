@@ -53,16 +53,19 @@ export class CocktailDetail {
     this.orderService.draftCount() ? this.orderService.draft().guest.trim() : '',
   );
   protected asking = signal(false);
+  /** A guest's special request, for this one order. */
+  protected note = signal('');
   private guestDialog = viewChild<ElementRef<HTMLDialogElement>>('guestDialog');
 
   protected askGuest() {
+    this.note.set('');
     this.asking.set(true);
     this.guestDialog()?.nativeElement.showModal();
   }
 
   protected addFor(guest: string, cocktailId: string) {
     // Guests order for themselves; the host collects drinks and sends them together.
-    if (this.guestView.on()) this.orderService.orderNow(guest, cocktailId);
+    if (this.guestView.on()) this.orderService.orderNow(guest, cocktailId, this.note());
     else this.orderService.addFor(guest, cocktailId);
     this.guestDialog()?.nativeElement.close();
   }

@@ -169,6 +169,24 @@
         </button>
       </div>
       @if (asking()) {
+        @if (guestView.on()) {
+          <!-- Comes before the names, because tapping a name orders. -->
+          <label for="request" class="mb-1.5 block font-bold">
+            {{ i18n.t().guests.request }}
+            <span class="font-normal text-muted">{{ i18n.t().guests.optional }}</span>
+          </label>
+          <input
+            #request
+            id="request"
+            class="field mb-4"
+            autocomplete="off"
+            enterkeyhint="done"
+            [placeholder]="i18n.t().guests.requestPlaceholder"
+            [value]="note()"
+            (input)="note.set(request.value)"
+            (keydown.enter)="request.blur()"
+          />
+        }
         <app-guest-picker
           [optional]="guestView.on() || !orderService.draftCount() || !!guest"
           (picked)="addFor($event, drink.id)"

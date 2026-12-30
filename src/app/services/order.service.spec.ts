@@ -106,8 +106,10 @@ describe('OrderService', () => {
     service.changeDraft('1', 2);
     const draft = service.draft();
 
-    service.orderNow('Ben', '6');
-    expect(service.waiting().map((o) => [o.guest, o.cocktailId])).toEqual([['Ben', '6']]);
+    service.orderNow('Ben', '6', ' no ice ');
+    expect(service.waiting().map((o) => [o.guest, o.cocktailId, o.note])).toEqual([
+      ['Ben', '6', 'no ice'],
+    ]);
     expect(service.draft()).toEqual(draft);
 
     service.undo();

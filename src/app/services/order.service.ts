@@ -176,8 +176,8 @@ export class OrderService {
   }
 
   /** Sends one drink straight to the bar and leaves the order being taken alone. */
-  orderNow(guest: string, cocktailId: string) {
-    this.place({ guest, lines: [{ cocktailId, quantity: 1, note: '' }] });
+  orderNow(guest: string, cocktailId: string, note = '') {
+    this.place({ guest, lines: [{ cocktailId, quantity: 1, note }] });
   }
 
   private place({ guest, lines }: Draft, onUndo?: () => void) {

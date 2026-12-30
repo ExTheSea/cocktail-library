@@ -64,7 +64,7 @@ reload and sync between tabs, but not between devices.
 
 "Guest view" on the menu is for handing the phone to guests: only the drinks that can be made, without
 navigation, orders, ingredients at home or swaps. The other screens can't be opened until "Leave guest
-view" at the bottom is confirmed. Guests can order a drink under their name; it goes straight to the bar
+view" at the bottom is confirmed. Guests can order a drink under their name, with a note; it goes straight to the bar
 and leaves the order the host is taking alone. It is a guard against stray taps, not a lock.
 
 ## Publish to GitHub Pages
