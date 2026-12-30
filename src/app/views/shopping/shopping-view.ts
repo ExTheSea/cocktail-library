@@ -1,7 +1,7 @@
 import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { COCKTAILS } from '../../data/cocktails';
+import { I18n } from '../../i18n/i18n.service';
 import { ShoppingService } from '../../services/shopping.service';
-import { formatAmount } from '../../shared/amount';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { Stepper } from '../../shared/stepper';
 
@@ -12,9 +12,9 @@ import { Stepper } from '../../shared/stepper';
   templateUrl: './shopping-view.html',
 })
 export class ShoppingView {
+  protected i18n = inject(I18n);
   protected shopping = inject(ShoppingService);
   protected cocktails = COCKTAILS;
-  protected formatAmount = formatAmount;
 
   protected copyState = signal<'idle' | 'copied' | 'failed'>('idle');
   private copyTimer?: ReturnType<typeof setTimeout>;
@@ -22,7 +22,7 @@ export class ShoppingView {
   protected async copyList() {
     const text = this.shopping
       .list()
-      .map((item) => `- [ ] ${formatAmount(item)} ${item.name}`)
+      .map((item) => `- [ ] ${this.i18n.amount(item)} ${this.i18n.term(item.name)}`)
       .join('\n');
     try {
       await navigator.clipboard.writeText(text);

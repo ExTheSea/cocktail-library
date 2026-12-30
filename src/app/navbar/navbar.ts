@@ -2,6 +2,7 @@ import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/c
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { I18n } from '../i18n/i18n.service';
 import { OrderService } from '../services/order.service';
 import { Icon, IconName } from '../shared/icon';
 
@@ -24,6 +25,7 @@ interface Tab {
   templateUrl: './navbar.html',
 })
 export class Navbar {
+  protected i18n = inject(I18n);
   private router = inject(Router);
   private orderService = inject(OrderService);
 
@@ -39,37 +41,38 @@ export class Navbar {
     const section = this.url().split(/[/?#]/)[1] ?? '';
     const ready = this.orderService.ready().length;
     const waiting = this.orderService.waiting().length;
+    const text = this.i18n.t().nav;
     const none = { badge: 0, badgeLabel: '', urgent: false };
     return [
       {
         ...none,
         path: '/',
-        label: 'Menu',
+        label: text.menu,
         icon: 'menu',
         active: section === '' || section === 'cocktail',
       },
       {
         path: '/waiter',
-        label: 'Orders',
+        label: text.orders,
         icon: 'orders',
         badge: ready,
-        badgeLabel: 'ready to serve',
+        badgeLabel: text.readyToServe,
         urgent: true,
         active: section === 'waiter',
       },
       {
         path: '/bar',
-        label: 'Bar',
+        label: text.bar,
         icon: 'bar',
         badge: waiting,
-        badgeLabel: 'to make',
+        badgeLabel: text.toMake,
         urgent: false,
         active: section === 'bar',
       },
       {
         ...none,
         path: '/shop',
-        label: 'Shopping',
+        label: text.shopping,
         icon: 'shopping',
         active: section === 'shop',
       },

@@ -1,6 +1,7 @@
 import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { cocktailName, Filter, findCocktail, searchCocktails } from '../../data/cocktail-lookup';
+import { Filter, findCocktail, searchCocktails } from '../../data/cocktail-lookup';
+import { I18n } from '../../i18n/i18n.service';
 import { Order, OrderStatus, Ticket } from '../../models/order';
 import { ClockService } from '../../services/clock.service';
 import { groupOrders, OrderService } from '../../services/order.service';
@@ -19,12 +20,15 @@ const withStatus = (ticket: Ticket, status: OrderStatus) =>
   templateUrl: './waiter-view.html',
 })
 export class WaiterView {
+  protected i18n = inject(I18n);
   protected orderService = inject(OrderService);
   protected clock = inject(ClockService);
 
   protected query = signal('');
   protected filter = signal<Filter>('All');
-  protected cocktails = computed(() => searchCocktails(this.query(), this.filter()));
+  protected cocktails = computed(() =>
+    searchCocktails(this.query(), this.filter(), this.i18n.language()),
+  );
 
   /** Open tickets: those with something to bring out first, then the longest waiting. */
   protected openTickets = computed(() =>
@@ -63,7 +67,6 @@ export class WaiterView {
   protected reviewing = signal(false);
 
   protected findCocktail = findCocktail;
-  protected cocktailName = cocktailName;
 
   private initialPane(requested: string | null) {
     if (requested === 'new' || requested === 'open') return requested;
@@ -72,7 +75,7 @@ export class WaiterView {
 
   protected summary(orders: Order[]) {
     return groupOrders(orders)
-      .map((group) => `${group.orders.length} ${cocktailName(group.cocktailId)}`)
+      .map((group) => `${group.orders.length} ${this.i18n.cocktailName(group.cocktailId)}`)
       .join(', ');
   }
 

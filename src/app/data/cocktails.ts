@@ -502,6 +502,74 @@ export const COCKTAILS: Cocktail[] = [
     ],
   },
   {
+    id: '26',
+    name: 'Espresso Martini',
+    category: 'Modern',
+    image: '☕',
+    color: 'bg-amber-100',
+    isAlcoholic: true,
+    description: 'A creamy vodka and coffee drink from 1980s London.',
+    tastingNotes: 'Bold coffee, lightly sweet, velvety with a fine foam.',
+    strength: 2,
+    difficulty: 'medium',
+    glassType: 'Martini',
+    garnish: '3 coffee beans',
+    tags: ['coffee', 'vodka', 'shaken', 'modern'],
+    ingredients: [
+      {
+        name: 'Vodka',
+        amount: 5,
+        unit: 'cl',
+      },
+      {
+        name: 'Coffee Liqueur',
+        amount: 3,
+        unit: 'cl',
+      },
+      {
+        name: 'Fresh Espresso',
+        amount: 3,
+        unit: 'cl',
+      },
+      {
+        name: 'Sugar Syrup',
+        amount: 1,
+        unit: 'cl',
+      },
+    ],
+    instructions: [
+      'Chill the glass. Brew the espresso and let it cool briefly.',
+      'Add all ingredients to a shaker with plenty of ice.',
+      'Shake hard for 15 to 20 seconds; this makes the foam.',
+      'Pour through a fine sieve into the chilled glass.',
+      'Float three coffee beans on the foam.',
+    ],
+    alternatives: [
+      {
+        ingredient: 'Coffee Liqueur',
+        options: [
+          'Kahlúa is sweet with vanilla, Tia Maria a little lighter: same amount of either.',
+          'Mr Black is drier with a stronger coffee taste: use 0.5 cl more sugar syrup.',
+          'No liqueur at all: 1 cl more each of vodka, espresso and sugar syrup.',
+        ],
+      },
+      {
+        ingredient: 'Fresh Espresso',
+        options: [
+          'Espresso powder: dissolve 1 heaped tsp instant espresso powder in 3 cl hot water and let it cool.',
+          'Cold brew concentrate or strong moka pot coffee: same amount, slightly less foam.',
+        ],
+      },
+      {
+        ingredient: 'Sugar Syrup',
+        options: [
+          'Vanilla syrup, maple syrup or agave syrup: same amount.',
+          'Plain sugar: dissolve 2 tsp in the hot espresso.',
+        ],
+      },
+    ],
+  },
+  {
     id: '13',
     name: 'Shirley Temple',
     category: 'Fruity',
@@ -758,6 +826,57 @@ export const COCKTAILS: Cocktail[] = [
       'Add all juices to a shaker with ice and shake.',
       'Strain into a glass with ice.',
       'Slowly pour grenadine so it sinks to the bottom.',
+    ],
+  },
+  {
+    id: '27',
+    name: 'Virgin Espresso Martini',
+    category: 'Modern',
+    image: '☕',
+    color: 'bg-amber-100',
+    isAlcoholic: false,
+    description: 'The Espresso Martini without alcohol, built on a double espresso.',
+    tastingNotes: 'Intense coffee, pleasantly sweet, velvety with a fine foam.',
+    strength: 1,
+    difficulty: 'medium',
+    glassType: 'Martini',
+    garnish: '3 coffee beans',
+    tags: ['coffee', 'mocktail', 'shaken', 'modern'],
+    ingredients: [
+      {
+        name: 'Fresh Espresso',
+        amount: 6,
+        unit: 'cl',
+      },
+      {
+        name: 'Coffee Syrup',
+        amount: 2,
+        unit: 'cl',
+      },
+    ],
+    instructions: [
+      'Chill the glass. Brew the espresso and let it cool briefly.',
+      'Add espresso and syrup to a shaker with plenty of ice.',
+      'Shake hard for 15 to 20 seconds; this makes the foam.',
+      'Pour through a fine sieve into the chilled glass.',
+      'Float three coffee beans on the foam.',
+    ],
+    alternatives: [
+      {
+        ingredient: 'Coffee Syrup',
+        options: [
+          'Alcohol-free coffee liqueur, e.g. Lyre’s Coffee Originale: 3 cl. Some contain traces of alcohol, so check the label.',
+          'Vanilla, caramel or plain sugar syrup: same amount.',
+        ],
+      },
+      {
+        ingredient: 'Fresh Espresso',
+        options: [
+          'Espresso powder: dissolve 2 heaped tsp instant espresso powder in 6 cl hot water and let it cool.',
+          'Cold brew concentrate or strong moka pot coffee: same amount, slightly less foam.',
+          'Decaf espresso if it is getting late.',
+        ],
+      },
     ],
   },
 ];

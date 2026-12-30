@@ -9,7 +9,7 @@
         >
           <span class="font-semibold">{{ change.message }}</span>
           <button type="button" class="btn font-bold text-lemon" (click)="orderService.undo()">
-            Undo
+            {{ i18n.t().undo }}
           </button>
         </div>
       }

@@ -1,6 +1,7 @@
-import { Component, model, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, model, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Filter, FILTERS } from '../data/cocktail-lookup';
+import { I18n } from '../i18n/i18n.service';
 import { Icon } from './icon';
 
 /** Search field and quick filters for the drink lists. */
@@ -15,8 +16,8 @@ import { Icon } from './icon';
       <input
         type="search"
         class="field pl-11"
-        placeholder="Name, ingredient or taste"
-        aria-label="Search drinks by name, ingredient or taste"
+        [placeholder]="i18n.t().filter.placeholder"
+        [attr.aria-label]="i18n.t().filter.label"
         [(ngModel)]="query"
       />
     </div>
@@ -31,13 +32,15 @@ import { Icon } from './icon';
           [attr.aria-pressed]="filter() === option"
           (click)="filter.set(option)"
         >
-          {{ option }}
+          {{ i18n.t().filter.options[option] }}
         </button>
       }
     </div>
   `,
 })
 export class DrinkFilter {
+  protected i18n = inject(I18n);
+
   filters = FILTERS;
   query = model('');
   filter = model<Filter>('All');

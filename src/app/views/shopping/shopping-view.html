@@ -1,12 +1,13 @@
+@let t = i18n.t().shopping;
 <div class="h-full overflow-auto">
   <div class="mx-auto max-w-6xl px-4 pb-10 pt-6 lg:px-8">
-    <h1 class="page-title">Shopping list</h1>
+    <h1 class="page-title">{{ t.title }}</h1>
     <p class="mb-6 mt-2 text-lg text-muted">
-      Set how many of each drink you plan to make. The list adds up what you need.
+      {{ t.intro }}
     </p>
 
     <div class="grid items-start gap-x-12 gap-y-10 md:grid-cols-2">
-      <section aria-label="Drinks">
+      <section [attr.aria-label]="t.drinks">
         <ul>
           @for (cocktail of cocktails; track cocktail.id) {
             <li class="flex items-center gap-3 border-b border-line py-2">
@@ -22,33 +23,33 @@
         </ul>
       </section>
 
-      <section aria-label="What to buy" class="rounded-md bg-paper p-5 md:sticky md:top-4">
+      <section [attr.aria-label]="t.toBuy" class="rounded-md bg-paper p-5 md:sticky md:top-4">
         @if (shopping.total(); as total) {
-          <h2 class="section-title">For {{ total }} {{ total === 1 ? 'drink' : 'drinks' }}</h2>
+          <h2 class="section-title">{{ t.forDrinks(total) }}</h2>
           <ul class="mt-2">
             @for (item of shopping.list(); track item.name + item.unit) {
               <li class="flex justify-between gap-4 border-b border-line py-2.5 text-lg">
-                <span>{{ item.name }}</span>
-                <span class="shrink-0 font-extrabold tabular-nums">{{ formatAmount(item) }}</span>
+                <span>{{ i18n.term(item.name) }}</span>
+                <span class="shrink-0 font-extrabold tabular-nums">{{ i18n.amount(item) }}</span>
               </li>
             }
           </ul>
           <div class="mt-4 flex gap-2">
             <button type="button" class="btn btn-primary flex-1" (click)="copyList()">
-              {{ copyState() === 'copied' ? 'List copied' : 'Copy list' }}
+              {{ copyState() === 'copied' ? t.copied : t.copy }}
             </button>
             <button type="button" class="btn btn-quiet" (click)="shopping.clear()">
-              Start over
+              {{ t.clear }}
             </button>
           </div>
           <p role="status" class="text-late" [class.mt-3]="copyState() === 'failed'">
             @if (copyState() === 'failed') {
-              The browser blocked copying. Select the list and copy it by hand.
+              {{ t.copyFailed }}
             }
           </p>
         } @else {
-          <h2 class="section-title">Nothing on the list yet</h2>
-          <p class="mt-1 text-muted">Add a drink to see its ingredients here.</p>
+          <h2 class="section-title">{{ t.empty }}</h2>
+          <p class="mt-1 text-muted">{{ t.emptyHint }}</p>
         }
       </section>
     </div>

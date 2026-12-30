@@ -1,8 +1,10 @@
+@let t = i18n.t().recipe;
 <div class="flex h-full flex-col">
   @if (cocktail; as drink) {
+    @let text = i18n.recipe(drink);
     <div class="min-h-0 flex-1 overflow-auto">
       <div class="mx-auto max-w-5xl px-4 pb-10 pt-3 lg:px-8">
-        <a routerLink="/" class="btn -ml-3 px-3"><app-icon name="back" />All cocktails</a>
+        <a routerLink="/" class="btn -ml-3 px-3"><app-icon name="back" />{{ t.back }}</a>
 
         <div class="mt-2 grid gap-x-14 gap-y-8 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
           <div class="self-start border-b-[7px] border-ink md:sticky md:top-4">
@@ -11,16 +13,16 @@
 
           <div>
             <h1 class="drink-name text-6xl font-black md:text-7xl">{{ drink.name }}</h1>
-            <p class="mt-3 max-w-prose text-lg">{{ drink.description }}</p>
-            <p class="max-w-prose text-lg text-muted">{{ drink.tastingNotes }}</p>
+            <p class="mt-3 max-w-prose text-lg">{{ text.description }}</p>
+            <p class="max-w-prose text-lg text-muted">{{ text.tastingNotes }}</p>
 
             <dl class="mt-6 grid grid-cols-2 gap-x-6 gap-y-3">
               @for (
                 fact of [
-                  ['Glass', drink.glassType],
-                  ['Garnish', drink.garnish],
-                  ['Strength', strength],
-                  ['Difficulty', difficulty],
+                  [t.glass, i18n.term(drink.glassType)],
+                  [t.garnish, i18n.term(drink.garnish)],
+                  [t.strength, strength],
+                  [t.difficulty, difficulty],
                 ];
                 track fact[0]
               ) {
@@ -31,7 +33,7 @@
               }
             </dl>
 
-            <h2 class="section-title mb-1 mt-9">Ingredients</h2>
+            <h2 class="section-title mb-1 mt-9">{{ t.ingredients }}</h2>
             <ul>
               @for (ingredient of drink.ingredients; track $index) {
                 <li class="flex items-center gap-3 border-b border-line py-2.5 text-lg">
@@ -40,18 +42,23 @@
                     class="h-5 w-5 shrink-0 rounded-sm border-2 border-ink"
                     [style.background]="ingredientColor(ingredient.name)"
                   ></span>
-                  <span class="flex-1">{{ ingredient.name }}</span>
-                  <span class="font-extrabold tabular-nums">{{ formatAmount(ingredient) }}</span>
+                  <span class="flex-1">{{ i18n.term(ingredient.name) }}</span>
+                  <span class="font-extrabold tabular-nums">{{ i18n.amount(ingredient) }}</span>
                 </li>
               }
             </ul>
 
-            <h2 class="section-title mb-2 mt-9">Method</h2>
+            <h2 class="section-title mb-2 mt-9">{{ t.method }}</h2>
             <ol class="list-outside list-decimal space-y-2 pl-6 text-lg marker:font-extrabold">
-              @for (step of drink.instructions; track $index) {
+              @for (step of text.instructions; track $index) {
                 <li class="max-w-prose pl-1">{{ step }}</li>
               }
             </ol>
+
+            @if (text.alternatives) {
+              <h2 class="section-title mb-2 mt-9">{{ t.alternatives }}</h2>
+              <app-alternatives [cocktail]="drink" />
+            }
           </div>
         </div>
       </div>
@@ -65,7 +72,7 @@
             class="btn btn-primary w-full md:w-72"
             (click)="orderService.changeDraft(drink.id, 1)"
           >
-            <app-icon name="plus" />Add to order
+            <app-icon name="plus" />{{ t.addToOrder }}
           </button>
         } @else {
           <app-stepper
@@ -74,17 +81,17 @@
             [label]="drink.name"
             (step)="orderService.changeDraft(drink.id, $event)"
           />
-          <a routerLink="/waiter" [queryParams]="{ show: 'new' }" class="btn btn-primary md:w-72"
-            >Finish the order</a
-          >
+          <a routerLink="/waiter" [queryParams]="{ show: 'new' }" class="btn btn-primary md:w-72">{{
+            t.finishOrder
+          }}</a>
         }
       </div>
     </div>
   } @else {
     <div class="px-4 py-14 lg:px-8">
-      <h1 class="page-title">No recipe here</h1>
-      <p class="mb-5 mt-3 text-muted">The link may be old, or the drink was removed.</p>
-      <a routerLink="/" class="btn btn-primary">See all cocktails</a>
+      <h1 class="page-title">{{ t.missing }}</h1>
+      <p class="mb-5 mt-3 text-muted">{{ t.missingHint }}</p>
+      <a routerLink="/" class="btn btn-primary">{{ t.seeAll }}</a>
     </div>
   }
 </div>

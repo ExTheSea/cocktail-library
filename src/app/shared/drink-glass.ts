@@ -63,7 +63,7 @@ function shapeFor(glassType: string): GlassShape {
   return SHAPES[key ?? 'highball'];
 }
 
-type Garnish = 'mint' | 'cherry' | 'salt' | 'twist' | 'wheel';
+type Garnish = 'mint' | 'cherry' | 'salt' | 'twist' | 'wheel' | 'beans';
 
 function garnishFor(text: string): { kind: Garnish; color: string } | null {
   const garnish = text.toLowerCase();
@@ -74,6 +74,7 @@ function garnishFor(text: string): { kind: Garnish; color: string } | null {
       : '#fdd23f';
   if (garnish.includes('mint')) return { kind: 'mint', color: '#2f9e5b' };
   if (garnish.includes('cherry')) return { kind: 'cherry', color: '#a90c2b' };
+  if (garnish.includes('coffee bean')) return { kind: 'beans', color: '#2e170c' };
   if (garnish.includes('salt')) return { kind: 'salt', color: '#ffffff' };
   if (/twist|peel|zest/.test(garnish)) return { kind: 'twist', color };
   if (/slice|wedge|wheel/.test(garnish)) return { kind: 'wheel', color };
@@ -106,6 +107,10 @@ let nextId = 0;
             [attr.fill]="layer.color"
           />
         }
+        <!-- Coffee beans float on foam -->
+        @if (garnish()?.kind === 'beans') {
+          <rect x="0" width="100" [attr.y]="shape().top" height="8" fill="#d8b184" />
+        }
         <!-- Muddled fruit and herbs lie at the bottom -->
         @if (muddled(); as color) {
           <g [attr.fill]="color" [attr.transform]="'translate(50 ' + (shape().bottom - 6) + ')'">
@@ -137,6 +142,20 @@ let nextId = 0;
               stroke-linecap="round"
               stroke-dasharray="0.1 6"
             />
+          }
+          @case ('beans') {
+            <g
+              [attr.transform]="'translate(50 ' + (shape().top + 2) + ')'"
+              [attr.fill]="g.color"
+              stroke="#d8b184"
+            >
+              @for (bean of ['-11 1', '0 -1', '11 1']; track bean) {
+                <g [attr.transform]="'translate(' + bean + ')'">
+                  <ellipse rx="5" ry="3.4" stroke="none" />
+                  <path d="M-4 0.6Q-1 -1.4 0 0T4 -0.6" fill="none" />
+                </g>
+              }
+            </g>
           }
           @default {
             <g [attr.transform]="garnishPosition()" stroke="currentColor" stroke-width="2">

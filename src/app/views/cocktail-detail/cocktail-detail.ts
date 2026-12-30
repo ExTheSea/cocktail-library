@@ -2,19 +2,21 @@ import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/c
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { findCocktail } from '../../data/cocktail-lookup';
 import { ingredientColor } from '../../data/ingredient-colors';
+import { I18n } from '../../i18n/i18n.service';
 import { OrderService } from '../../services/order.service';
-import { formatAmount } from '../../shared/amount';
+import { Alternatives } from '../../shared/alternatives';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { Icon } from '../../shared/icon';
 import { Stepper } from '../../shared/stepper';
 
 @Component({
   selector: 'app-cocktail-detail',
-  imports: [DrinkGlass, Icon, RouterLink, Stepper],
+  imports: [Alternatives, DrinkGlass, Icon, RouterLink, Stepper],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './cocktail-detail.html',
 })
 export class CocktailDetail {
+  protected i18n = inject(I18n);
   protected orderService = inject(OrderService);
 
   protected cocktail = findCocktail(inject(ActivatedRoute).snapshot.paramMap.get('id'));
@@ -22,15 +24,15 @@ export class CocktailDetail {
     this.cocktail ? this.orderService.quantityInDraft(this.cocktail.id) : 0,
   );
 
-  protected formatAmount = formatAmount;
   protected ingredientColor = ingredientColor;
 
   protected get strength() {
-    if (!this.cocktail?.isAlcoholic) return 'Alcohol-free';
-    return ['Light', 'Medium', 'Strong'][this.cocktail.strength - 1] ?? 'Strong';
+    const text = this.i18n.t().recipe;
+    if (!this.cocktail?.isAlcoholic) return text.alcoholFree;
+    return text.strengths[this.cocktail.strength - 1] ?? text.strengths[2];
   }
 
   protected get difficulty() {
-    return { easy: 'Easy', medium: 'Medium', hard: 'Hard' }[this.cocktail?.difficulty ?? 'easy'];
+    return this.i18n.t().recipe.difficulties[this.cocktail?.difficulty ?? 'easy'];
   }
 }

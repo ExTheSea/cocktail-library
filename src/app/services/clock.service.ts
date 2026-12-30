@@ -1,7 +1,10 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { I18n } from '../i18n/i18n.service';
 
 @Injectable({ providedIn: 'root' })
 export class ClockService {
+  private i18n = inject(I18n);
+
   /** Current time, refreshed often enough for "4 min" style labels. */
   readonly now = signal(Date.now());
 
@@ -18,9 +21,10 @@ export class ClockService {
 
   waited(time: number) {
     const minutes = this.minutesSince(time);
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes} min`;
-    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+    const text = this.i18n.t().time;
+    if (minutes < 1) return text.justNow;
+    if (minutes < 60) return text.minutes(minutes);
+    return text.hours(Math.floor(minutes / 60), minutes % 60);
   }
 
   /** A guest has been waiting long enough that the drink should jump out. */

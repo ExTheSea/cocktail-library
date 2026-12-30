@@ -1,5 +1,5 @@
-import { computed, Injectable, signal } from '@angular/core';
-import { cocktailName } from '../data/cocktail-lookup';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { I18n } from '../i18n/i18n.service';
 import { Draft, DraftLine, Order, OrderGroup, OrderStatus, Ticket } from '../models/order';
 import { storedSignal } from './stored-signal';
 
@@ -25,6 +25,8 @@ export function groupOrders(orders: Order[]): OrderGroup[] {
 
 @Injectable({ providedIn: 'root' })
 export class OrderService {
+  private i18n = inject(I18n);
+
   readonly orders = storedSignal<Order[]>('cocktail-library.orders', [], (value) =>
     Array.isArray(value),
   );
@@ -118,17 +120,17 @@ export class OrderService {
   }
 
   setStatus(orders: Order[], status: OrderStatus) {
-    const verb = { waiting: 'back in the queue', ready: 'ready', served: 'served' }[status];
-    this.change(orders, `${this.describe(orders)} ${verb}`, (order) => ({ ...order, status }));
+    const message = this.i18n.t().change[status](this.describe(orders));
+    this.change(orders, message, (order) => ({ ...order, status }));
   }
 
   cancel(orders: Order[]) {
-    this.change(orders, `${this.describe(orders)} cancelled`, () => null);
+    this.change(orders, this.i18n.t().change.cancelled(this.describe(orders)), () => null);
   }
 
   clearServed() {
     const served = this.orders().filter((o) => o.status === 'served');
-    this.change(served, 'Served orders cleared', () => null);
+    this.change(served, this.i18n.t().change.servedCleared, () => null);
   }
 
   undo() {
@@ -165,10 +167,11 @@ export class OrderService {
   private describe(orders: Order[]) {
     const names = new Set(orders.map((order) => order.cocktailId));
     return names.size === 1
-      ? `${orders.length} ${cocktailName(orders[0].cocktailId)}`
-      : `${orders.length} drinks`;
+      ? `${orders.length} ${this.i18n.cocktailName(orders[0].cocktailId)}`
+      : this.i18n.t().drinks(orders.length);
   }
 
+  /** Stored in English; `I18n.guest` translates it for display. */
   private nextOrderName() {
     const numbers = this.orders().map((o) => Number(/^Order (\d+)$/.exec(o.guest)?.[1] ?? 0));
     return `Order ${Math.max(0, ...numbers) + 1}`;

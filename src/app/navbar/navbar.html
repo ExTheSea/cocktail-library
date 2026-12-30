@@ -1,5 +1,5 @@
 <nav
-  aria-label="Main"
+  [attr.aria-label]="i18n.t().nav.main"
   class="scheme-dark flex h-full justify-around gap-1 border-t-[1.5px] border-line bg-ground px-2 pt-1.5 pb-[max(0.375rem,env(safe-area-inset-bottom))] text-ink lg:w-24 lg:flex-col lg:justify-start lg:gap-3 lg:border-t-0 lg:border-r-[1.5px] lg:pt-5"
 >
   @for (tab of tabs(); track tab.path) {

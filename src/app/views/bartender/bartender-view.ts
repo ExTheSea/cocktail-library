@@ -10,21 +10,23 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { cocktailName, findCocktail } from '../../data/cocktail-lookup';
+import { findCocktail } from '../../data/cocktail-lookup';
+import { I18n } from '../../i18n/i18n.service';
 import { Order, OrderGroup } from '../../models/order';
 import { ClockService } from '../../services/clock.service';
 import { groupOrders, OrderService } from '../../services/order.service';
-import { formatAmount } from '../../shared/amount';
+import { Alternatives } from '../../shared/alternatives';
 import { DrinkGlass } from '../../shared/drink-glass';
 import { Icon } from '../../shared/icon';
 
 @Component({
   selector: 'app-bartender-view',
-  imports: [DrinkGlass, Icon, NgTemplateOutlet, RouterLink],
+  imports: [Alternatives, DrinkGlass, Icon, NgTemplateOutlet, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './bartender-view.html',
 })
 export class BartenderView {
+  protected i18n = inject(I18n);
   protected orderService = inject(OrderService);
   protected clock = inject(ClockService);
 
@@ -41,8 +43,6 @@ export class BartenderView {
   );
 
   protected findCocktail = findCocktail;
-  protected cocktailName = cocktailName;
-  protected formatAmount = formatAmount;
 
   constructor() {
     this.keepScreenOn();
@@ -75,7 +75,9 @@ export class BartenderView {
   protected guests(batch: OrderGroup) {
     const counts = new Map<string, number>();
     for (const { guest } of batch.orders) counts.set(guest, (counts.get(guest) ?? 0) + 1);
-    return [...counts].map(([name, n]) => (n > 1 ? `${name} (${n})` : name)).join(', ');
+    return [...counts]
+      .map(([name, n]) => this.i18n.guest(name) + (n > 1 ? ` (${n})` : ''))
+      .join(', ');
   }
 
   /** Nobody wants to unlock a phone with wet hands. */

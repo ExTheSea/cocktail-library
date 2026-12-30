@@ -10,21 +10,24 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router, RouterLink } from '@angular/router';
 import { Filter, searchCocktails } from '../../data/cocktail-lookup';
+import { I18n } from '../../i18n/i18n.service';
 import { DrinkFilter } from '../../shared/drink-filter';
 import { DrinkGlass } from '../../shared/drink-glass';
+import { LanguageSwitch } from '../../shared/language-switch';
 
 @Component({
   selector: 'app-browse-view',
-  imports: [DrinkFilter, DrinkGlass, RouterLink],
+  imports: [DrinkFilter, DrinkGlass, LanguageSwitch, RouterLink],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './browse-view.html',
 })
 export class BrowseView {
+  protected i18n = inject(I18n);
   private router = inject(Router);
 
   query = signal('');
   filter = signal<Filter>('All');
-  cocktails = computed(() => searchCocktails(this.query(), this.filter()));
+  cocktails = computed(() => searchCocktails(this.query(), this.filter(), this.i18n.language()));
 
   private scrollPos = 0;
   @ViewChild('scrollContainer') private scrollEl?: ElementRef<HTMLElement>;
